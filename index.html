@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demostración OpenWrt · Guía & Red</title>
+<link rel="icon" type="image/png" href="logo.png">
 <style>
 
 
@@ -36,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}th,td{bor
 /* Google Fonts fallback for Vercel */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap');
 
-/* Video de fondo ultra sutil (apenas perceptible) */
+/* Video de fondo ultra sutil */
 .bg-video-wrap {
   position: fixed;
   inset: 0;
@@ -83,6 +84,15 @@ header.topbar {
   letter-spacing: .2em;
   color: var(--mu);
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  border-radius: 4px;
 }
 .tabs {
   display: flex;
@@ -178,10 +188,12 @@ svg#net text { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; 
   <div class="bg-overlay"></div>
 </div>
 
-<!-- Barra superior 100% de ancho con solo las 2 secciones solicitadas -->
 <header class="topbar">
   <div class="nav-inner">
-    <div class="brand">Raspberry Pi · OpenWrt</div>
+    <div class="brand">
+      <img src="logo.png" alt="" class="brand-logo" onerror="this.style.display='none'">
+      <span>Raspberry Pi · OpenWrt</span>
+    </div>
     <div class="tabs">
       <button class="tab on" data-v="info" type="button">Explicación</button>
       <button class="tab" data-v="cmd" type="button">Explicación comandos</button>
@@ -190,7 +202,7 @@ svg#net text { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; 
 </header>
 
 <div class="wrap">
-  <!-- SECCIÓN 1: EXPLICACIÓN (Diagrama interactivo de red, SVG con paquetes animados) -->
+  <!-- SECCIÓN 1: EXPLICACIÓN (Diagrama de red interactivo) -->
   <section class="view on" id="info">
     
 <h1>Cómo <span>funciona</span></h1>
@@ -255,7 +267,7 @@ svg#net text { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; 
 
   </section>
 
-  <!-- SECCIÓN 2: EXPLICACIÓN COMANDOS (Todo el contenido íntegro de guia.html con subpestañas) -->
+  <!-- SECCIÓN 2: EXPLICACIÓN COMANDOS (Contenido íntegro de guia.html) -->
   <section class="view" id="cmd">
     <div class="subtabs">
   <button class="stab on" data-sv="s-hecho" type="button">Lo que hicimos</button>
@@ -538,7 +550,6 @@ sh control.sh liberar todos             # devolver a todos</code></pre></div>
 <script>
 const $ = i => document.getElementById(i);
 
-// Navegación entre las dos secciones principales
 function go(v) {
   document.querySelectorAll('.tab[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v));
@@ -546,13 +557,13 @@ function go(v) {
 }
 document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
 
-// Subpestañas en Explicación comandos (idénticas a guia.html)
+// Subpestañas en Explicación comandos
 document.querySelectorAll('.stab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.stab').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.sview').forEach(x => x.classList.toggle('on', x.id === b.dataset.sv));
 });
 
-// Botones copiar (con soporte para portapapeles)
+// Botones copiar
 document.querySelectorAll('.cp').forEach(b => b.onclick = () => {
   const t = b.nextElementSibling.innerText;
   const done = () => { b.textContent = 'copiado'; setTimeout(() => b.textContent = 'copiar', 1200); };
@@ -569,7 +580,7 @@ document.querySelectorAll('.cp').forEach(b => b.onclick = () => {
   }
 });
 
-// Animación interactiva del diagrama de red (SVG)
+// Diagrama de red animado (SVG)
 const S = { pi: true, sv: true, wr: true };
 function lab(k, id, t) {
   const b = $(id);
@@ -639,7 +650,6 @@ function run() {
 setInterval(run, 3200);
 paint();
 
-// Reproducción sutil del video de fondo
 const vbg = document.getElementById('bgVid');
 if (vbg) {
   vbg.muted = true;
