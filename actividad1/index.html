@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenWrt · Servidor de Demostración</title>
 <style>
+
 @font-face {
   font-family: "IBM Plex Mono";
   font-weight: 300;
@@ -130,6 +131,135 @@ h2 {
 p { color: #b9b9b9; margin: 8px 0; }
 .lead { color: var(--mu); max-width: 640px; }
 
+code {
+  background: #151515;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: .92em;
+  color: #e6e6e6;
+}
+.code { position: relative; margin: 10px 0; }
+.code pre {
+  margin: 0;
+  background: rgba(13, 13, 13, .92);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.code pre code { background: none; border: 0; padding: 0; color: #d9d9d9; }
+.cp {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #161616;
+  color: var(--mu);
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  padding: 3px 11px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: .2s;
+}
+.cp:hover { color: var(--tx); border-color: #666; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 10px 0; }
+.card {
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: rgba(14, 14, 14, .88);
+  transition: .25s;
+}
+.card h3 { margin: 0 0 4px; font-weight: 500; font-size: 14.5px; }
+.card p { margin: 0; font-size: 13.5px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+@media(max-width: 700px) { .two { grid-template-columns: 1fr; } }
+
+.verdict {
+  border-left: 2px solid var(--tx);
+  padding: 10px 16px;
+  margin: 16px 0;
+  background: rgba(14, 14, 14, .88);
+  color: #d6d6d6;
+}
+.verdict.bad { border-color: var(--bad); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 10px 0; }
+.flow div { border: 1px solid var(--ln); border-radius: 12px; padding: 10px 14px; background: rgba(14,14,14,.88); font-size: 13px; }
+.flow small { display: block; color: var(--mu); font-size: 11px; }
+.flow i { align-self: center; color: #555; font-style: normal; }
+
+.subtabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 18px 0 24px;
+  border-bottom: 1px solid var(--ln);
+  padding-bottom: 12px;
+}
+.stab {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--mu);
+  padding: 6px 13px;
+  border-radius: 99px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: .2s;
+}
+.stab:hover { color: var(--tx); }
+.stab.on { color: #000; background: var(--tx); }
+.sview { display: none; animation: in .3s both; }
+.sview.on { display: block; }
+
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; align-items: center; }
+.sw {
+  background: none;
+  border: 1px solid var(--ln);
+  color: var(--tx);
+  padding: 8px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition: .25s;
+}
+.sw:hover { border-color: #777; }
+.sw.off { border-color: var(--bad); color: var(--bad); }
+.sw.solid { background: var(--tx); color: #000; }
+
+svg#net {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  background: rgba(10, 10, 10, .9);
+}
+svg#net text { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+.net-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 12px 0; }
+.nstep {
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #555;
+  font-size: 13px;
+  background: rgba(14, 14, 14, .88);
+}
+.nstep b { display: block; font-size: 11px; letter-spacing: .14em; }
+.nstep.a { color: var(--tx); border-color: #aaa; background: #151515; }
+.nstep.x { color: var(--bad); border-color: var(--bad); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+th, td { border: 1px solid var(--ln); padding: 9px 12px; text-align: left; vertical-align: top; }
+th { color: var(--mu); font-weight: 400; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; background: rgba(18, 18, 18, .85); }
+
 /* Estado */
 .status {
   margin: 30px 0;
@@ -198,57 +328,6 @@ p { color: #b9b9b9; margin: 8px 0; }
 }
 .timer-inputs input:focus { outline: none; border-color: #777; }
 
-.ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; align-items: center; }
-.sw {
-  background: none;
-  border: 1px solid var(--ln);
-  color: var(--tx);
-  padding: 8px 14px;
-  border-radius: 99px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  transition: .25s;
-}
-.sw:hover { border-color: #777; }
-.sw.off { border-color: var(--bad); color: var(--bad); }
-.sw.solid { background: var(--tx); color: #000; }
-
-code {
-  background: #151515;
-  border: 1px solid var(--ln);
-  border-radius: 6px;
-  padding: 1px 6px;
-  font-size: .92em;
-  color: #e6e6e6;
-}
-.code { position: relative; margin: 10px 0; }
-.code pre {
-  margin: 0;
-  background: rgba(13, 13, 13, .92);
-  border: 1px solid var(--ln);
-  border-radius: 14px;
-  padding: 16px 18px;
-  overflow-x: auto;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.code pre code { background: none; border: 0; padding: 0; color: #d9d9d9; }
-.cp {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #161616;
-  color: var(--mu);
-  border: 1px solid var(--ln);
-  border-radius: 99px;
-  padding: 3px 11px;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-.cp:hover { color: var(--tx); border-color: #666; }
-
 /* Bloqueo a pantalla completa para el alumno */
 #lock {
   position: fixed;
@@ -266,6 +345,7 @@ code {
 #lkT { font-size: clamp(34px, 8vw, 64px); font-weight: 300; margin: 6px 0 14px; }
 
 .foot { margin-top: 70px; color: #444; font-size: 11px; letter-spacing: .14em; }
+
 </style>
 </head>
 <body>
@@ -285,6 +365,8 @@ code {
     <div class="tabs">
       <button class="tab on" data-v="estado" type="button">Estado</button>
       <button class="tab" data-v="horario" type="button">Horario Escolar</button>
+      <button class="tab" data-v="info" type="button">Explicación</button>
+      <button class="tab" data-v="cmd" type="button">Explicación comandos</button>
       <span class="admin-badge" id="adminToggle" title="Clic para activar/desactivar modo admin en tu laptop">Admin: OFF</span>
     </div>
   </div>
@@ -292,7 +374,7 @@ code {
 
 <div class="wrap">
   <!-- PESTAÑA 1: ESTADO -->
-  <div class="view on" id="estado">
+  <section class="view on" id="estado">
     <h1>Servidor <span>de</span> <b>demostración</b></h1>
     <p class="lead">Esta página consulta al servidor cada segundo. Si el servicio se detiene o entra en bloqueo por horario, lo verás en tiempo real.</p>
     <div class="status" id="box">
@@ -308,10 +390,10 @@ code {
     </div>
     <div class="hist" id="hist"></div>
     <div class="cap">Últimas 40 comprobaciones. Blanco: respondió. Rojo: sin respuesta.</div>
-  </div>
+  </section>
 
   <!-- PESTAÑA 2: HORARIO ESCOLAR -->
-  <div class="view" id="horario">
+  <section class="view" id="horario">
     <h1>Políticas <span>de</span> <b>horario escolar</b></h1>
     <p class="lead">Simula la regla de firewall en clase: programa un tiempo de espera antes de la clase y la duración del corte lectivo.</p>
 
@@ -346,7 +428,199 @@ uci set firewall.horario_clase.target='REJECT'
 uci commit firewall
 /etc/init.d/firewall reload</code></pre>
     </div>
-  </div>
+  </section>
+
+  
+  <!-- PESTAÑA: EXPLICACIÓN (Diagrama de Red y Topología) -->
+  <section class="view" id="info">
+    <h1>Control <span>de</span> <b>acceso por horario</b></h1>
+    <p class="lead">Demostración de políticas de red en OpenWrt: cómo gestionar el tráfico escolar mediante horarios programados sin apagar la infraestructura.</p>
+
+    <h2>01 · Qué hace OpenWrt en la red</h2>
+    <div class="cards">
+      <div class="card"><h3>Enrutamiento y NAT</h3><p>Dirige el tráfico entre la red local (LAN) e internet (WAN).</p></div>
+      <div class="card"><h3>Punto de acceso Wi-Fi</h3><p>Emite la señal inalámbrica para los dispositivos clientes.</p></div>
+      <div class="card"><h3>Servicios DHCP y DNS</h3><p>Asigna direcciones IP y resuelve los nombres de dominio.</p></div>
+      <div class="card"><h3>Firewall con Horario</h3><p>Aplica reglas de filtrado con marcas de tiempo (start_time / stop_time).</p></div>
+    </div>
+
+    <h2>02 · Recorrido del tráfico y simulación</h2>
+    <p>Observa el camino de un paquete. Comprueba qué sucede si apagas un elemento:</p>
+    <svg id="net" viewBox="0 0 900 270">
+      <line x1="70" y1="120" x2="640" y2="120" stroke="#2a2a2a" stroke-width="2" stroke-dasharray="5 6"/>
+      <g fill="none" stroke="#3a3a3a" stroke-width="1.5">
+        <rect x="30" y="80" width="80" height="80" rx="14"/>
+        <rect x="190" y="80" width="80" height="80" rx="14" id="nWr"/>
+        <rect x="350" y="80" width="80" height="80" rx="14"/>
+        <rect x="500" y="40" width="370" height="190" rx="18"/>
+        <rect x="560" y="80" width="110" height="80" rx="14" id="nSv"/>
+        <rect x="730" y="80" width="110" height="80" rx="14" stroke-dasharray="5 5" id="nPr"/>
+      </g>
+      <g fill="#f2f2f2" font-size="12" text-anchor="middle">
+        <text x="70" y="116">Dispositivo</text>
+        <text x="230" y="116">Wi-Fi</text><text x="230" y="134" fill="#777">del router</text>
+        <text x="390" y="116">Router</text><text x="390" y="134" fill="#777">de aula</text>
+        <text x="615" y="116">Servidor</text><text x="615" y="134" fill="#777">puerto 8080</text>
+        <text x="785" y="116" id="tPr">Wi-Fi propio</text><text x="785" y="134" fill="#777">de la Pi</text>
+        <text x="685" y="62" fill="#777">Raspberry Pi</text>
+        <text x="470" y="108" fill="#777" font-size="11">cable</text>
+        <text x="785" y="190" fill="#555" font-size="11" id="tNo">no está en el camino</text>
+      </g>
+      <line x1="430" y1="120" x2="560" y2="120" stroke="#aaa" stroke-width="3"/>
+      <g id="pk"></g>
+    </svg>
+    <div class="ctl">
+      <button class="sw" id="s1" type="button">Wi-Fi propio de la Pi: ENCENDIDO</button>
+      <button class="sw" id="s2" type="button">Servicio web: ENCENDIDO</button>
+      <button class="sw" id="s3" type="button">Wi-Fi del router: ENCENDIDO</button>
+    </div>
+    <div class="net-steps">
+      <div class="nstep" id="p0"><b>1</b>Dispositivo solicita acceso</div>
+      <div class="nstep" id="p1"><b>2</b>Viaja por el Wi-Fi del router</div>
+      <div class="nstep" id="p2"><b>3</b>Llega por cable Ethernet a la Pi</div>
+      <div class="nstep" id="p3"><b>4</b>El servidor local responde</div>
+    </div>
+    <div class="verdict" id="vd"></div>
+
+    <h2>03 · Conceptos clave de la topología</h2>
+    <div class="two">
+      <div class="card">
+        <h3>El camino no es el servicio</h3>
+        <p>Los dispositivos acceden mediante el Wi-Fi del <b>router</b>. Apagar la antena interna de la Pi no interrumpe el servicio porque el tráfico llega por el cable Ethernet.</p>
+      </div>
+      <div class="card">
+        <h3>Control por horario escolar</h3>
+        <p>En lugar de apagar el Wi-Fi (lo que desconectaría impresoras y laptops de docentes), el firewall rechaza las peticiones de los alumnos durante las horas de clase.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA: EXPLICACIÓN COMANDOS -->
+  <section class="view" id="cmd">
+    <h1>Explicación <span>comandos</span></h1>
+    <p class="lead">Manual técnico de configuración en OpenWrt: políticas de horario, gestión de firewall y tareas programadas en cron.</p>
+
+    <div class="subtabs">
+      <button class="stab on" data-sv="s-hecho" type="button">Lo que hicimos</button>
+      <button class="stab" data-sv="s-uci" type="button">Configurar OpenWrt</button>
+      <button class="stab" data-sv="s-horario" type="button">Horario escolar (Firewall)</button>
+      <button class="stab" data-sv="s-cron" type="button">Horario en Cron</button>
+      <button class="stab" data-sv="s-wifi" type="button">Gestión Wi-Fi</button>
+      <button class="stab" data-sv="s-resumen" type="button">Resumen rápido</button>
+    </div>
+
+    <div class="sview on" id="s-hecho">
+      <h2>01 · El recorrido completo</h2>
+      <div class="flow">
+        <div>Laptop<small>sh iniciar.sh</small></div><i>→</i>
+        <div>SSH + tar<small>copia los archivos</small></div><i>→</i>
+        <div>/tmp/up<small>carpeta temporal</small></div><i>→</i>
+        <div>pi_setup.sh<small>limpia y arranca</small></div><i>→</i>
+        <div>uhttpd :8080<small>sirve la web</small></div>
+      </div>
+
+      <h2>02 · Qué hace cada archivo</h2>
+      <div class="cards">
+        <div class="card"><h3>iniciar.sh</h3><p>Corre en tu PC. Empaqueta los archivos con tar y los manda por SSH a la Pi en un solo paso.</p></div>
+        <div class="card"><h3>pi_setup.sh</h3><p>Corre en la Pi. Copia la web a /www-demo, da permisos y levanta el servidor uhttpd.</p></div>
+        <div class="card"><h3>index.html</h3><p>La interfaz gráfica con monitor de estado, horario escolar y documentación.</p></div>
+        <div class="card"><h3>api.sh</h3><p>CGI ligero en shell que aplica las pruebas de temporizador y reporta el estado.</p></div>
+        <div class="card"><h3>web_on.sh / web_off.sh</h3><p>Scripts en la Pi para prender y apagar el servidor web sin tocar SSH ni el Wi-Fi.</p></div>
+      </div>
+
+      <h2>03 · Los comandos clave</h2>
+      <p>Arrancar el servidor web (lo que hace web_on.sh):</p>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>uhttpd -h /www-demo -p 0.0.0.0:8080</code></pre></div>
+      <p>uhttpd es el servidor web de OpenWrt. <code>-h</code> define el directorio raíz y <code>-p</code> el puerto de escucha.</p>
+      <p>Apagarlo (lo que hace web_off.sh):</p>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>for p in $(ps w | grep '[w]ww-demo' | awk '{print $1}'); do kill $p; done</code></pre></div>
+      <p>OpenWrt no incluye <code>pkill</code>; se busca el PID con <code>ps</code> y <code>awk</code> para terminarlo de forma limpia.</p>
+    </div>
+
+    <div class="sview" id="s-uci">
+      <h2>01 · La estructura de configuración (UCI)</h2>
+      <p>OpenWrt almacena su configuración en <code>/etc/config/</code>. El comando <code>uci</code> permite consultar y cambiar opciones:</p>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>config rule 'regla_ejemplo'
+    option src 'lan'
+    option dest 'wan'
+    option target 'REJECT'</code></pre></div>
+      <p>Formato estándar: <code>archivo.sección.opción</code>.</p>
+
+      <h2>02 · Los tres pasos obligatorios</h2>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>uci show firewall                          # Ver la configuración actual
+uci set firewall.regla.target='REJECT'     # 1. Modificar en memoria
+uci commit firewall                        # 2. Guardar en el archivo físico
+/etc/init.d/firewall reload                # 3. Aplicar en el sistema</code></pre></div>
+    </div>
+
+    <div class="sview" id="s-horario">
+      <h2>01 · Política de Horario Escolar en Firewall</h2>
+      <p>Permite el acceso en la entrada (08:00 a 08:30) y corta la navegación en clase (08:30 a 10:00), restaurándola para el receso:</p>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>uci set firewall.horario_clase=rule
+uci set firewall.horario_clase.name="Bloqueo-Clase-Alumnos"
+uci set firewall.horario_clase.src='lan'
+uci set firewall.horario_clase.dest='wan'
+uci set firewall.horario_clase.start_time='08:30:00'
+uci set firewall.horario_clase.stop_time='10:00:00'
+uci set firewall.horario_clase.weekdays='Mon Tue Wed Thu Fri'
+uci set firewall.horario_clase.utc_time='0'
+uci set firewall.horario_clase.target='REJECT'
+
+uci commit firewall
+/etc/init.d/firewall reload</code></pre></div>
+      <div class="verdict">Ventaja escolar: El Wi-Fi sigue encendido para proyectores o docentes, pero los dispositivos en LAN no tienen salida a internet durante la hora lectiva.</div>
+    </div>
+
+    <div class="sview" id="s-cron">
+      <h2>01 · Programación de Tareas con Cron</h2>
+      <p>Si se desea apagar la señal Wi-Fi físicamente en lugar de usar reglas de firewall, se configuran las tareas en <code>/etc/crontabs/root</code>:</p>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code># 08:00 AM: Encender Wi-Fi para entrada de alumnos
+00 08 * * 1-5 wifi up
+
+# 08:30 AM: Apagar Wi-Fi durante la primera clase
+30 08 * * 1-5 wifi down
+
+# 10:00 AM: Encender Wi-Fi para el receso
+00 10 * * 1-5 wifi up</code></pre></div>
+      <p>Activar el servicio en OpenWrt:</p>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>/etc/init.d/cron enable
+/etc/init.d/cron restart</code></pre></div>
+    </div>
+
+    <div class="sview" id="s-wifi">
+      <h2>01 · Comandos directos de Wi-Fi</h2>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>wifi down      # Apaga todas las antenas Wi-Fi al instante
+wifi up        # Vuelve a encender las antenas
+wifi reload    # Aplica cambios de configuración sin reiniciar</code></pre></div>
+
+      <h2>02 · Apagar una red específica (SSID)</h2>
+      <div class="code"><button class="cp" type="button">copiar</button><pre><code>uci set wireless.@wifi-iface[0].disabled='1'
+uci commit wireless
+wifi reload</code></pre></div>
+    </div>
+
+    <div class="sview" id="s-resumen">
+      <h2>Resumen</h2>
+      <div class="cards">
+        <div class="card"><h3>Qué hicimos</h3><p>Raspberry con OpenWrt sirviendo una web en el puerto 8080 para demostración.</p></div>
+        <div class="card"><h3>Control por Horario</h3><p>Reglas de firewall con <code>start_time</code> y <code>stop_time</code> aplicadas a la zona WAN.</p></div>
+        <div class="card"><h3>Alternativa Física</h3><p>Programador <code>cron</code> para apagar o encender antenas con <code>wifi up/down</code>.</p></div>
+        <div class="card"><h3>Regla de oro UCI</h3><p><code>set</code> → <code>commit</code> → <code>reload</code> de servicio para que surta efecto.</p></div>
+      </div>
+
+      <h2>Resumen rápido</h2>
+      <table>
+        <tr><th>Objetivo</th><th>Comando</th></tr>
+        <tr><td>Apagar Wi-Fi inmediato</td><td><code>wifi down</code></td></tr>
+        <tr><td>Encender Wi-Fi inmediato</td><td><code>wifi up</code></td></tr>
+        <tr><td>Aplicar horario en firewall</td><td><code>uci set firewall.r.start_time='08:30:00'; uci commit firewall</code></td></tr>
+        <tr><td>Ver tareas de cron</td><td><code>crontab -l</code></td></tr>
+        <tr><td>Encender / apagar servicio web</td><td><code>/root/web_on.sh</code> · <code>/root/web_off.sh</code></td></tr>
+        <tr><td>Verificar puerto 8080</td><td><code>netstat -ln | grep 8080</code></td></tr>
+      </table>
+    </div>
+  </section>
+
 
   <div class="foot">DEMOSTRACIÓN ACADÉMICA · OPENWRT + RASPBERRY PI</div>
 </div>
@@ -355,7 +629,7 @@ uci commit firewall
 const $ = i => document.getElementById(i);
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
-// Manejo del modo Admin local (para no bloquearte a ti mismo)
+// Modo Admin local
 let IS_ADMIN = localStorage.getItem('demo_admin') === '1';
 function updateAdminBadge() {
   const b = $('adminToggle');
@@ -376,6 +650,11 @@ function go(v) {
 }
 document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
 
+document.querySelectorAll('.stab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.stab').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.sview').forEach(x => x.classList.toggle('on', x.id === b.dataset.sv));
+});
+
 document.querySelectorAll('.cp').forEach(b => b.onclick = () => {
   const t = b.nextElementSibling.innerText;
   const done = () => { b.textContent = 'copiado'; setTimeout(() => b.textContent = 'copiar', 1200); };
@@ -392,7 +671,7 @@ document.querySelectorAll('.cp').forEach(b => b.onclick = () => {
   }
 });
 
-// Comprobación de salud en pestaña Estado
+// Salud del servidor
 const H = $('hist');
 for (let i = 0; i < 40; i++) H.appendChild(document.createElement('i'));
 let st = null, since = Date.now();
@@ -435,7 +714,7 @@ setInterval(() => {
   $('since').textContent = s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s';
 }, 500);
 
-// Peticiones de horario a api.sh
+// API Horario
 const api = q => fetch('cgi-bin/api.sh?' + q + '&_=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
 
 $('btnProg').onclick = async () => {
@@ -461,7 +740,6 @@ async function syncStatus() {
     const r = await api('a=status');
     if (!r.ok) return;
     if (r.state === 'bloqueado') {
-      // Si eres admin, no te cubre la pantalla para que puedas seguir demostrando
       if (!IS_ADMIN) {
         $('lock').classList.add('on');
         $('lkT').textContent = fmt(r.left);
@@ -478,6 +756,76 @@ async function syncStatus() {
   } catch(e) {}
 }
 setInterval(syncStatus, 1000);
+
+// SVG interactivo
+const S = { pi: true, sv: true, wr: true };
+function lab(k, id, t) {
+  const b = $(id);
+  b.textContent = t + ': ' + (S[k] ? 'ENCENDIDO' : 'APAGADO');
+  b.classList.toggle('off', !S[k]);
+}
+function paint() {
+  $('nPr').setAttribute('stroke', S.pi ? '#777' : '#333');
+  $('tPr').setAttribute('fill', S.pi ? '#f2f2f2' : '#444');
+  $('tNo').textContent = S.pi ? 'no está en el camino' : 'apagado, y no pasa nada';
+  $('nSv').setAttribute('stroke', S.sv ? '#f2f2f2' : '#ff5a5a');
+  $('nWr').setAttribute('stroke', S.wr ? '#3a3a3a' : '#ff5a5a');
+  let v, bad = false;
+  if (!S.wr) {
+    v = 'El Wi-Fi del router está apagado: el cliente no puede salir. Aquí sí se corta el acceso.';
+    bad = true;
+  } else if (!S.sv) {
+    v = 'La petición llega a la Pi, pero el servicio está detenido. La página no responde.';
+    bad = true;
+  } else if (!S.pi) {
+    v = 'El Wi-Fi propio de la Pi está apagado y el servicio sigue funcionando: va por Ethernet.';
+  } else {
+    v = 'Todo encendido: la petición viaja por el Wi-Fi del router, cable a la Pi y responde.';
+  }
+  $('vd').textContent = v;
+  $('vd').className = 'verdict' + (bad ? ' bad' : '');
+}
+$('s1').onclick = () => { S.pi = !S.pi; lab('pi', 's1', 'Wi-Fi propio de la Pi'); paint(); };
+$('s2').onclick = () => { S.sv = !S.sv; lab('sv', 's2', 'Servicio web'); paint(); };
+$('s3').onclick = () => { S.wr = !S.wr; lab('wr', 's3', 'Wi-Fi del router'); paint(); };
+
+const NS = 'http://www.w3.org/2000/svg', PX = [70, 230, 390, 615];
+let busy = false;
+function mark(i, c) {
+  for (let k = 0; k < 4; k++) $('p' + k).className = 'nstep' + (k < i ? ' a' : (k === i ? (c || ' a') : ''));
+}
+function run() {
+  if (busy || !$('info').classList.contains('on')) return;
+  busy = true;
+  const g = $('pk'), c = document.createElementNS(NS, 'circle');
+  c.setAttribute('r', 7); c.setAttribute('fill', '#fff'); c.setAttribute('cy', 120); c.setAttribute('cx', PX[0]);
+  g.appendChild(c);
+  let i = 0, x = PX[0]; mark(0);
+  (function f() {
+    const t = PX[i + 1]; x += 3.2;
+    if (x >= t) {
+      x = t; i++; c.setAttribute('cx', x);
+      if ((i === 1 && !S.wr) || (i === 3 && !S.sv)) {
+        const m = document.createElementNS(NS, 'text');
+        m.textContent = '✕'; m.setAttribute('x', x); m.setAttribute('y', 70);
+        m.setAttribute('fill', '#ff5a5a'); m.setAttribute('font-size', 26);
+        m.setAttribute('text-anchor', 'middle'); g.appendChild(m);
+        c.setAttribute('fill', '#ff5a5a'); mark(i, ' x');
+        setTimeout(() => { c.remove(); m.remove(); busy = false; }, 1100);
+        return;
+      }
+      mark(i);
+      if (i === 3) {
+        setTimeout(() => { c.remove(); busy = false; }, 900);
+        return;
+      }
+    }
+    c.setAttribute('cx', x);
+    requestAnimationFrame(f);
+  })();
+}
+setInterval(run, 3200);
+paint();
 </script>
 </body>
 </html>
