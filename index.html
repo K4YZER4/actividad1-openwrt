@@ -9,6 +9,7 @@ nav{position:sticky;top:0;background:rgba(7,7,7,.92);backdrop-filter:blur(6px);p
 .view{display:none;animation:in .45s both}.view.on{display:block}@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 h1{font-weight:300;font-size:clamp(26px,5vw,44px);line-height:1.15;margin:8px 0 12px;letter-spacing:-.02em}h1 span{color:#666}
 h2{font-weight:400;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);margin:40px 0 12px}
+h3.q{font-weight:500;margin:18px 0 0;font-size:14.5px}
 p{color:#bdbdbd;margin:8px 0}.lead{color:#9d9d9d;max-width:660px}
 code{background:#151515;border:1px solid var(--ln);border-radius:6px;padding:1px 6px;font-size:.92em;color:#e6e6e6}
 .code{position:relative;margin:10px 0}.code pre{margin:0;background:#0d0d0d;border:1px solid var(--ln);border-radius:14px;padding:16px 18px;overflow:auto;font:inherit;font-size:13px;line-height:1.6;color:#d9d9d9}.code pre code{background:none;border:0;padding:0;color:#d9d9d9}
@@ -28,79 +29,126 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;backgroun
 .ln.cut{background:var(--bad)}.ln.cut:after{content:"✕";position:absolute;left:5px;top:-11px;color:var(--bad);font-size:12px}@keyframes mv{to{background-position:8px 0}}
 .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:14px 0}.sw label{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:8px 12px;background:rgba(14,14,14,.85);cursor:pointer;font-size:13px}
 .sw input{accent-color:#6fdc8c;width:16px;height:16px}.sw label.off{border-color:#5a2525;color:var(--bad)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-</style></head><body><video id="bg" autoplay muted loop playsinline><source src="fondo.mp4" type="video/mp4"></video><div class="sh"></div><div class="wrap"><header><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><span>Control de internet con OpenWrt</span></header><nav><button class="tab on" data-v="hicimos">Lo que hicimos</button><button class="tab" data-v="ruta">Ruta de la red</button><button class="tab" data-v="dentro">Dentro de OpenWrt</button><button class="tab" data-v="formas">Formas de hacerlo</button><button class="tab" data-v="dudas">Problemas y dudas</button><button class="tab" data-v="cmd">Comandos</button></nav>
-<section class="view on" id="hicimos"><h1>Lo que <span>hicimos</span></h1>
+.tl{border-left:1px solid var(--ln);margin:10px 0 10px 6px;padding-left:18px}.tl div{margin:0 0 14px;position:relative;color:#bdbdbd;font-size:13.5px}.tl div:before{content:"";position:absolute;left:-23px;top:8px;width:9px;height:9px;border-radius:50%;background:#444}.tl b{color:var(--tx);font-weight:500}
+</style></head><body><video id="bg" autoplay muted loop playsinline><source src="fondo.mp4" type="video/mp4"></video><div class="sh"></div><div class="wrap"><header><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><span>Control de internet con OpenWrt</span></header><nav><button class="tab on" data-v="que">¿Qué es OpenWrt?</button><button class="tab" data-v="conc">Conceptos de red</button><button class="tab" data-v="hicimos">Lo que hicimos</button><button class="tab" data-v="ruta">Ruta de la red</button><button class="tab" data-v="dentro">Dentro de OpenWrt</button><button class="tab" data-v="formas">Formas de hacerlo</button><button class="tab" data-v="dudas">Problemas y dudas</button><button class="tab" data-v="cmd">Comandos</button></nav>
+<section class="view on" id="que"><h1>¿Qué es <span>OpenWrt?</span></h1>
+<p class="lead">OpenWrt es un sistema operativo Linux para dispositivos de red, sobre todo routers. Reemplaza el firmware que trae el aparato de fábrica y deja que tú decidas qué hace.</p>
+<h2>01 · La idea en corto</h2>
+<p>El router de casa trae un firmware cerrado: ves las opciones que el fabricante quiso mostrar. OpenWrt es lo contrario: un sistema completo, con sistema de archivos que se puede escribir y paquetes que se instalan o quitan según lo que necesites.</p>
+<div class="verdict">Por eso sirve para esta práctica: es un router que se puede abrir, mirar sus reglas de firewall y cambiarlas con comandos.</div>
+<div class="cards">
+<div class="card"><h3>Firmware libre</h3><p>Código abierto bajo licencias GPL. Cualquiera puede leerlo, compilarlo y mejorarlo.</p></div>
+<div class="card"><h3>Basado en Linux</h3><p>Usa el kernel de Linux, el mismo del que salen servidores y teléfonos, adaptado a equipos pequeños.</p></div>
+<div class="card"><h3>Paquetes</h3><p>Se instala software extra, como VPN, bloqueo de anuncios o servidores de archivos. En la versión 25.12 el gestor es <code>apk</code>; antes era <code>opkg</code>.</p></div>
+<div class="card"><h3>Dos formas de manejarlo</h3><p>Por línea de comandos (SSH) o por LuCI, su página web de configuración.</p></div></div>
+<h2>02 · De dónde viene</h2>
+<div class="tl">
+<div><b>2004</b> · Linksys publicó el código del router WRT54G por obligación de la licencia GPL. La comunidad lo tomó y nació OpenWrt. El nombre sale de "Open" más "WRT", de Wireless Router.</div>
+<div><b>2016</b> · Un grupo de desarrolladores creó LEDE como una bifurcación del proyecto.</div>
+<div><b>2018</b> · LEDE y OpenWrt se unieron de nuevo bajo el nombre OpenWrt. La primera versión conjunta fue la 18.06, el 31 de julio.</div>
+<div><b>Hoy</b> · La serie estable es la 25.12, la que usamos en la máquina virtual.</div></div>
+<h2>03 · Para qué se usa</h2>
+<table><tr><th>Uso</th><th>Ejemplo</th></tr>
+<tr><td>Router casero potente</td><td>Reutilizar un router viejo con más funciones que las de fábrica</td></tr>
+<tr><td>Firewall y control de acceso</td><td>Cortar internet por horario o por dispositivo (esta práctica)</td></tr>
+<tr><td>VPN</td><td>WireGuard u OpenVPN en el propio router</td></tr>
+<tr><td>Punto de acceso, repetidor o malla</td><td>Dar Wi-Fi o ampliarlo</td></tr>
+<tr><td>Servidor ligero</td><td>Compartir archivos o ejecutar servicios pequeños</td></tr>
+<tr><td>Laboratorio</td><td>Correrlo en una máquina virtual x86/64, como hicimos</td></tr></table>
+<h2>04 · Qué trae por dentro</h2>
+<div class="cards">
+<div class="card"><h3>dnsmasq</h3><p>Reparte direcciones IP (DHCP) y resuelve nombres (DNS).</p></div>
+<div class="card"><h3>Firewall fw4</h3><p>Aplica las reglas con nftables. Es el que corta el internet.</p></div>
+<div class="card"><h3>netifd</h3><p>Maneja las interfaces de red y el puente <code>br-lan</code>.</p></div>
+<div class="card"><h3>uhttpd</h3><p>El servidor web que sirve LuCI y nuestra página de la demo.</p></div>
+<div class="card"><h3>UCI</h3><p>El sistema de configuración unificado: todo vive en <code>/etc/config/</code>.</p></div>
+<div class="card"><h3>procd y ubus</h3><p>Arrancan los servicios y les dejan comunicarse entre sí.</p></div></div>
+<h2>05 · Dos formas de usarlo</h2>
+<div class="two"><div class="card"><h3>LuCI (web)</h3><p>Abres <code>http://192.168.56.2</code> en el navegador y cambias opciones con clics. Es más cómodo para empezar.</p></div><div class="card"><h3>Terminal (SSH)</h3><p>Escribes <code>uci set</code>, <code>uci commit</code> y listo. Es más rápido y permite automatizar, que es lo que usa esta práctica.</p></div></div></section>
+
+<section class="view" id="conc"><h1>Conceptos <span>de red</span></h1>
+<p class="lead">Las piezas que aparecen en la práctica, explicadas una por una.</p>
+<div class="cards">
+<div class="card"><h3>Router</h3><p>Conecta dos redes (la tuya e internet) y decide por dónde va cada paquete.</p></div>
+<div class="card"><h3>Punto de acceso (AP)</h3><p>Solo da Wi-Fi y pasa el tráfico por cable. No reparte IPs ni hace NAT. Así se usó el router físico.</p></div>
+<div class="card"><h3>LAN y WAN</h3><p>LAN es la red local, de tus dispositivos. WAN es la salida hacia internet.</p></div>
+<div class="card"><h3>DHCP</h3><p>El servicio que da una IP automática a cada dispositivo que se conecta. Aquí lo da OpenWrt.</p></div>
+<div class="card"><h3>NAT / masquerade</h3><p>Hace que muchos dispositivos salgan a internet con una sola dirección. Sin NAT, los paquetes no vuelven.</p></div>
+<div class="card"><h3>DNS</h3><p>Traduce nombres como <code>google.com</code> a direcciones IP. Sin DNS, el ping a una IP funciona pero no la web.</p></div>
+<div class="card"><h3>Puerta de enlace</h3><p>La dirección a la que el dispositivo manda lo que no es de su red. Aquí es <code>192.168.56.2</code>.</p></div>
+<div class="card"><h3>Puente (bridge)</h3><p>Une varias interfaces para que actúen como una sola. <code>br-lan</code> junta <code>eth0</code> y <code>eth2</code>.</p></div>
+<div class="card"><h3>Firewall y zonas</h3><p>Reglas que dicen qué tráfico pasa. Hay zona lan y zona wan, y las reglas dicen cómo pasan de una a otra.</p></div>
+<div class="card"><h3>SSH</h3><p>Entrar a la terminal del router desde otra máquina, de forma cifrada.</p></div></div>
+<h2>Máscara y rangos</h2>
+<p><code>192.168.56.2/24</code> significa que los primeros 24 bits son la red, o sea todas las direcciones <code>192.168.56.x</code>. Dos dispositivos se hablan directo solo si están en la misma red. Cuando faltó la máscara, la dirección quedó como <code>/32</code>, que es una red de una sola dirección, y no hablaba con nadie.</p>
+<h2>Máquina virtual y adaptadores</h2>
+<div class="cards">
+<div class="card"><h3>Solo anfitrión</h3><p>Una red privada entre Windows y la VM. No sale a internet.</p></div>
+<div class="card"><h3>NAT</h3><p>VirtualBox hace de router: la VM sale a internet por la conexión de la laptop.</p></div>
+<div class="card"><h3>Adaptador puente</h3><p>La VM aparece como un equipo más en una red física, aquí la del cable Ethernet.</p></div>
+<div class="card"><h3>Modo promiscuo</h3><p>Deja que la tarjeta pase paquetes de otros dispositivos. Con "Permitir todo", el puente funciona con varios clientes.</p></div></div></section>
+
+<section class="view" id="hicimos"><h1>Lo que <span>hicimos</span></h1>
 <p class="lead">Montamos un router OpenWrt dentro de una laptop (una máquina virtual) y lo usamos para cortar el internet de dispositivos reales con reglas de firewall de verdad.</p>
 <h2>01 · La idea</h2>
 <div class="flow"><div>Celular<small>cliente</small></div><i>→</i><div>Router<small>solo punto de acceso</small></div><i>→</i><div>Cable Ethernet<small>a la laptop</small></div><i>→</i><div>OpenWrt<small>máquina virtual</small></div><i>→</i><div>Wi-Fi de la laptop<small>sale a internet</small></div></div>
-<p>El router físico solo da señal Wi-Fi. Todas las decisiones (dar IP, dejar pasar, cortar) las toma OpenWrt, que vive dentro de la laptop. Así el control no depende del router, y se puede probar sin una Raspberry Pi.</p>
+<p>El router físico solo da señal Wi-Fi. Todas las decisiones (dar IP, dejar pasar, cortar) las toma OpenWrt, que vive dentro de la laptop.</p>
 <div class="verdict">La demo anterior solo <b>simulaba</b> el bloqueo con archivos de texto. Esta vez OpenWrt escribe reglas reales en su firewall y el internet se corta de verdad.</div>
 <h2>02 · La máquina virtual</h2>
-<p>Se usó OpenWrt 25.12 para x86/64 en VirtualBox, con tres adaptadores de red:</p>
 <table><tr><th>Adaptador</th><th>Tipo en VirtualBox</th><th>En OpenWrt</th><th>Para qué</th></tr>
 <tr><td>1</td><td>Solo anfitrión (Host-only)</td><td><code>eth0</code> → <code>br-lan</code></td><td>Entrar desde Windows por SSH</td></tr>
 <tr><td>2</td><td>NAT</td><td><code>eth1</code> → <code>wan</code></td><td>Salir a internet por el Wi-Fi de la laptop</td></tr>
 <tr><td>3</td><td>Adaptador puente sobre el Ethernet (Realtek), modo promiscuo "Permitir todo"</td><td><code>eth2</code> → <code>br-lan</code></td><td>El cable que va al router físico</td></tr></table>
 <h2>03 · Direcciones</h2>
-<p>OpenWrt trae <code>192.168.1.1</code> por defecto, pero esa dirección ya la usaba el router de casa. Windows mandaba todo al router real y la VM nunca recibía nada. Se movió OpenWrt a su propio rango:</p>
+<p>OpenWrt trae <code>192.168.1.1</code> por defecto, pero esa dirección ya la usaba el router de casa. Se movió OpenWrt a su propio rango:</p>
 <div class="code"><button class="cp">copiar</button><pre><code>uci set network.lan.ipaddr=192.168.56.2
 uci set network.lan.netmask=255.255.255.0
 uci commit network
 /etc/init.d/network restart</code></pre></div>
-<p>Windows queda con <code>192.168.56.1</code> en el adaptador Host-only y OpenWrt con <code>192.168.56.2</code>. Desde ahí se entra con <code>ssh root@192.168.56.2</code>.</p>
+<p>Windows queda con <code>192.168.56.1</code> y OpenWrt con <code>192.168.56.2</code>. Se entra con <code>ssh root@192.168.56.2</code>.</p>
 <h2>04 · Unir el cable a la red local</h2>
-<p>El Adaptador 3 llega como <code>eth2</code>. Hay que meterlo en el puente <code>br-lan</code> para que los dispositivos del router reciban IP de OpenWrt:</p>
-<div class="code"><button class="cp">copiar</button><pre><code>uci show network | grep ports
-uci add_list network.@device[0].ports=eth2
+<div class="code"><button class="cp">copiar</button><pre><code>uci add_list network.@device[0].ports=eth2
 uci commit network
 /etc/init.d/network restart</code></pre></div>
 <h2>05 · Crear la salida a internet</h2>
-<p>La imagen no traía la interfaz <code>wan</code> definida, por eso <code>ifstatus wan</code> decía "not found" y el ping daba "Network unreachable". Se creó sobre <code>eth1</code> (el NAT):</p>
+<p>La imagen no traía la interfaz <code>wan</code>, por eso <code>ifstatus wan</code> decía "not found". Se creó sobre <code>eth1</code>:</p>
 <div class="code"><button class="cp">copiar</button><pre><code>uci set network.wan=interface
 uci set network.wan.device=eth1
 uci set network.wan.proto=dhcp
 uci commit network
 /etc/init.d/network restart</code></pre></div>
-<p>Después, <code>ip route</code> mostró una ruta <code>default via 10.0.2.2</code> y el ping a <code>google.com</code> funcionó.</p>
 <h2>06 · El router físico</h2>
-<p>El router se usa solo como punto de acceso: su DHCP va apagado y el cable de la laptop entra a un puerto <b>LAN</b>, no al WAN. Si el router siguiera repartiendo IPs, el celular recibiría una dirección del router y nunca hablaría con OpenWrt.</p>
+<p>Se usa solo como punto de acceso: su DHCP va apagado y el cable de la laptop entra a un puerto <b>LAN</b>, no al WAN. Si siguiera repartiendo IPs, el celular nunca hablaría con OpenWrt.</p>
 <h2>07 · La demo y el corte</h2>
-<p>Se instaló en OpenWrt una web pequeña (puerto 8080) con un panel de administrador protegido por PIN. Ahí se programa "apagar en X tiempo, durante Y". OpenWrt crea la regla de firewall en ese momento y la borra al terminar. El celular ve el juego del dinosaurio mientras no hay internet, y la página sigue cargando porque vive dentro del router.</p>
+<p>Se instaló en OpenWrt una web pequeña (puerto 8080) con un panel protegido por PIN. Ahí se programa "apagar en X tiempo, durante Y". OpenWrt crea la regla de firewall en ese momento y la borra al terminar.</p>
 <h2>08 · Cómo comprobar que funciona</h2>
 <div class="steps">
 <div class="step"><b>1 · OPENWRT SALE A INTERNET</b><code>ping -c 3 google.com</code> responde desde la consola de OpenWrt.</div>
 <div class="step"><b>2 · EL CELULAR RECIBE IP DE OPENWRT</b><code>cat /tmp/dhcp.leases</code> muestra el celular con una IP <code>192.168.56.x</code>.</div>
-<div class="step"><b>3 · EL CELULAR TIENE INTERNET</b>Abre cualquier página desde el Wi-Fi del router.</div>
-<div class="step"><b>4 · EL CORTE FUNCIONA</b>Se programa un corte corto. Mientras dura, <code>uci show firewall | grep demo_corte</code> muestra la regla y el celular no carga páginas nuevas. Al terminar, la regla desaparece y el internet vuelve.</div></div></section>
+<div class="step"><b>3 · EL CELULAR TIENE INTERNET</b>Abre cualquier página desde el Wi-Fi del router, con los datos móviles apagados.</div>
+<div class="step"><b>4 · EL CORTE FUNCIONA</b>Mientras dura, <code>uci show firewall | grep demo_corte</code> muestra la regla y no cargan páginas nuevas. Al terminar, la regla desaparece.</div></div></section>
 
 <section class="view" id="ruta"><h1>La ruta <span>de la red</span></h1>
-<p class="lead">Así viaja un dato desde el celular hasta internet. Apaga cualquier pieza con los interruptores y mira dónde se rompe y qué síntoma da.</p>
+<p class="lead">Así viaja un dato desde el celular hasta internet. Apaga cualquier pieza con los interruptores y mira dónde se rompe.</p>
 <div class="net" id="net"></div><div class="chips" id="chips"></div><div class="verdict" id="res"></div>
 <h2>Interruptores</h2><div class="sw" id="sw"></div>
 <div class="row"><button class="b" id="rst">Restablecer todo</button></div>
 <h2>Cómo leerlo</h2>
-<p>Cada caja es una pieza física o lógica. La línea verde en movimiento indica que el dato avanza. Cuando algo falla, esa pieza se pone en rojo y todo lo que está después se apaga. Hay dos resultados distintos, porque no es lo mismo llegar a OpenWrt que llegar a internet.</p>
-<div class="two"><div class="card"><h3>Celular → OpenWrt</h3><p>Abre la web de práctica. Solo depende de las piezas hasta la laptop con OpenWrt. Por eso la página sigue funcionando aunque no haya internet.</p></div><div class="card"><h3>Celular → Internet</h3><p>Necesita además la WAN de OpenWrt, el Wi-Fi de la laptop y que el firewall no tenga una regla de corte.</p></div></div></section>
+<p>La línea verde en movimiento indica que el dato avanza. Cuando algo falla, esa pieza se pone en rojo y todo lo siguiente se apaga. No es lo mismo llegar a OpenWrt que llegar a internet.</p>
+<div class="two"><div class="card"><h3>Celular → OpenWrt</h3><p>Solo depende de las piezas hasta la laptop con OpenWrt. La página de la demo sigue cargando aunque no haya internet.</p></div><div class="card"><h3>Celular → Internet</h3><p>Necesita además la WAN de OpenWrt, el Wi-Fi de la laptop y que el firewall no tenga una regla de corte.</p></div></div></section>
 
 <section class="view" id="dentro"><h1>Dentro <span>de OpenWrt</span></h1>
-<p class="lead">Cómo está hecho OpenWrt y qué pasa cuando se programa un corte.</p>
-<h2>01 · Las capas</h2>
-<div class="cards">
-<div class="card"><h3>UCI</h3><p>La configuración vive en archivos de texto en <code>/etc/config/</code>. El comando <code>uci</code> y la web LuCI solo editan esos archivos.</p></div>
-<div class="card"><h3>Firewall (fw4)</h3><p>Traduce la configuración UCI a reglas de nftables, que es lo que aplica el kernel a cada paquete.</p></div>
-<div class="card"><h3>ubus y procd</h3><p><code>ubus</code> es el bus por el que se hablan los servicios. <code>procd</code> arranca y vigila los demás.</p></div>
-<div class="card"><h3>uhttpd</h3><p>El servidor web ligero. Sirve la página y ejecuta el script CGI que recibe las órdenes del panel.</p></div></div>
-<h2>02 · Del botón al paquete</h2>
+<p class="lead">Qué pasa cuando se programa un corte.</p>
 <div class="flow"><div>Panel<small>navegador</small></div><i>→</i><div>api.sh<small>valida el PIN</small></div><i>→</i><div>job.sh<small>segundo plano</small></div><i>→</i><div>uci<small>/etc/config/firewall</small></div><i>→</i><div>nftables<small>kernel</small></div></div>
 <div class="steps" style="margin-top:12px">
 <div class="step"><b>1 · EL PANEL ENVÍA</b>Convierte el tiempo a segundos y manda PIN, espera, duración, método y acción.</div>
-<div class="step"><b>2 · EL ROUTER VALIDA</b>Compara el PIN con <code>/etc/demo-pin</code>. La comprobación ocurre en el router, no en la página.</div>
+<div class="step"><b>2 · EL ROUTER VALIDA</b>Compara el PIN con <code>/etc/demo-pin</code>. La comprobación ocurre en el router.</div>
 <div class="step"><b>3 · SE GENERA UN SCRIPT</b>Escribe <code>/tmp/demo/job.sh</code> y lo lanza en segundo plano.</div>
 <div class="step"><b>4 · UCI ESCRIBE</b><code>uci set</code> deja la regla en memoria, <code>uci commit</code> la guarda y <code>firewall reload</code> la aplica.</div>
 <div class="step"><b>5 · EL KERNEL DECIDE</b>Cada paquete que sale de la red local hacia internet pasa por <code>forward_lan</code>. Si coincide con la regla, se rechaza o descarta.</div>
-<div class="step"><b>6 · SE LIMPIA SOLO</b>Al acabar el tiempo se borra la regla y se recarga el firewall. No se acumulan reglas.</div></div>
-<div class="verdict">La regla solo afecta al tráfico <b>hacia internet</b> (lan → wan). Por eso la web, que vive dentro del router, sigue cargando durante el corte.</div>
-<h2>03 · La regla</h2>
+<div class="step"><b>6 · SE LIMPIA SOLO</b>Al acabar el tiempo se borra la regla y se recarga el firewall.</div></div>
+<div class="verdict">La regla solo afecta al tráfico <b>hacia internet</b> (lan → wan). La web, que vive dentro del router, sigue cargando durante el corte.</div>
+<h2>La regla</h2>
 <div class="code"><button class="cp">copiar</button><pre><code>uci set firewall.demo_corte=rule
 uci set firewall.demo_corte.name='Corte-demo'
 uci set firewall.demo_corte.src='lan'
@@ -109,10 +157,10 @@ uci set firewall.demo_corte.proto='all'
 uci set firewall.demo_corte.target='REJECT'
 uci commit firewall
 /etc/init.d/firewall reload</code></pre></div>
-<p>Se lee así: lo que sale de la red local hacia internet se rechaza. No lleva MAC ni IP, así que afecta a todo lo conectado detrás de OpenWrt. La laptop no se corta porque sale por su propio Wi-Fi.</p></section>
+<p>Se lee así: lo que sale de la red local hacia internet se rechaza. No lleva MAC ni IP, así que afecta a todo lo conectado detrás de OpenWrt.</p></section>
 
 <section class="view" id="formas"><h1>Formas <span>de hacerlo</span></h1>
-<p class="lead">Hay varias maneras de decir "corta a esta hora". Se probaron dos y hay más.</p>
+<p class="lead">Hay varias maneras de decir "corta a esta hora".</p>
 <h2>01 · Método A: sleep + regla en el momento</h2>
 <div class="code"><button class="cp">copiar</button><pre><code>sleep 30
 uci set firewall.demo_corte=rule
@@ -122,45 +170,46 @@ uci commit firewall
 sleep 120
 uci delete firewall.demo_corte
 ...</code></pre></div>
-<p>El script espera con <code>sleep</code> y crea la regla justo cuando toca. Antes y después no existe ninguna regla. Ventajas: precisión de segundos y puede cruzar la medianoche. Límite: si el router se reinicia durante la espera, el temporizador se pierde.</p>
+<p>Espera con <code>sleep</code> y crea la regla justo cuando toca. Precisión de segundos y puede cruzar la medianoche. Si el router se reinicia durante la espera, el temporizador se pierde.</p>
 <h2>02 · Método B: start_time y stop_time</h2>
 <div class="code"><button class="cp">copiar</button><pre><code>uci set firewall.demo_corte.start_time='22:00:00'
 uci set firewall.demo_corte.stop_time='22:02:00'
 uci set firewall.demo_corte.utc_time='0'</code></pre></div>
-<p>La regla se crea de inmediato y el propio firewall solo la aplica dentro de esa ventana horaria. Es la forma "nativa" de OpenWrt, la que usarías para un horario de verdad. La documentación oficial muestra rangos que cruzan la medianoche, por ejemplo de 21:00 a 09:00.</p>
+<p>La regla se crea de inmediato y el propio firewall solo la aplica dentro de esa ventana. Es la forma nativa, la que usarías para un horario real.</p>
 <h2>03 · Más opciones</h2>
 <table><tr><th>Forma</th><th>Cómo</th><th>Para qué</th></tr>
-<tr><td>Días de la semana</td><td><code>weekdays='Mon Tue Wed Thu Fri'</code> junto a start/stop</td><td>Horario semanal permanente</td></tr>
+<tr><td>Días de la semana</td><td><code>weekdays='Mon Tue Wed Thu Fri'</code></td><td>Horario semanal permanente</td></tr>
 <tr><td>Fechas</td><td><code>start_date</code> y <code>stop_date</code></td><td>Cortes en un periodo concreto</td></tr>
-<tr><td>Cron</td><td><code>crontab -e</code> con un script que crea o borra la regla</td><td>Tareas repetidas, con precisión de minuto</td></tr>
-<tr><td>Por dispositivo</td><td><code>src_mac</code> o <code>src_ip</code> en la regla</td><td>Control parental por aparato</td></tr>
-<tr><td>Apagar el Wi-Fi</td><td><code>wifi down</code> / <code>wifi up</code></td><td>Corte total en un router físico con radio</td></tr>
-<tr><td>Por cuenta</td><td>Un archivo por usuario que la web consulta</td><td>Solo pantalla de bloqueo, no corta la red</td></tr></table>
-<h2>04 · Acción: REJECT o DROP</h2>
-<div class="two"><div class="card"><h3>REJECT</h3><p>El router contesta "rechazado" al instante. El navegador falla rápido.</p></div><div class="card"><h3>DROP</h3><p>El router descarta en silencio. El navegador espera hasta agotar el tiempo y parece que "se cuelga".</p></div></div>
-<h2>05 · Lo importante de los horarios</h2>
+<tr><td>Cron</td><td><code>crontab -e</code> con un script</td><td>Tareas repetidas, precisión de minuto</td></tr>
+<tr><td>Por dispositivo</td><td><code>src_mac</code> o <code>src_ip</code></td><td>Control parental por aparato</td></tr>
+<tr><td>Apagar el Wi-Fi</td><td><code>wifi down</code> / <code>wifi up</code></td><td>Corte total en un router con radio</td></tr></table>
+<h2>04 · REJECT o DROP</h2>
+<div class="two"><div class="card"><h3>REJECT</h3><p>El router contesta "rechazado" al instante. El navegador falla rápido.</p></div><div class="card"><h3>DROP</h3><p>El router descarta en silencio. El navegador espera hasta agotar el tiempo.</p></div></div>
+<h2>05 · Ojo con</h2>
 <div class="cards">
-<div class="card"><h3>Hora correcta</h3><p>El router necesita la hora y la zona horaria bien puestas, o el horario se desfasa.</p></div>
-<div class="card"><h3>utc_time</h3><p>Con <code>utc_time='0'</code> las horas son locales. Con <code>1</code> se leen como UTC.</p></div>
-<div class="card"><h3>Conexiones abiertas</h3><p>Una regla nueva bloquea conexiones nuevas. Las ya abiertas pueden seguir hasta que se limpie la tabla (<code>conntrack -F</code>).</p></div>
-<div class="card"><h3>Verifica siempre</h3><p>Prueba con un horario corto y confirma con <code>uci show firewall</code> y <code>nft list chain inet fw4 forward_lan</code>.</p></div></div></section>
+<div class="card"><h3>Hora correcta</h3><p>El router necesita hora y zona horaria bien puestas, o el horario se desfasa.</p></div>
+<div class="card"><h3>utc_time</h3><p>Con <code>'0'</code> las horas son locales. Con <code>'1'</code> se leen como UTC.</p></div>
+<div class="card"><h3>Conexiones abiertas</h3><p>Una regla nueva bloquea conexiones nuevas. Las abiertas siguen hasta limpiar con <code>conntrack -F</code>.</p></div>
+<div class="card"><h3>Verifica</h3><p>Prueba con un horario corto y confirma con <code>uci show firewall</code>.</p></div></div></section>
 
 <section class="view" id="dudas"><h1>Problemas <span>y dudas</span></h1>
 <p class="lead">Lo que falló durante el montaje, por qué pasó y cómo se arregló.</p>
 <h2>01 · Los fallos reales</h2>
 <table><tr><th>Síntoma</th><th>Causa</th><th>Arreglo</th></tr>
-<tr><td><code>ssh root@192.168.1.1</code> daba <i>timed out</i></td><td>Esa IP era el router de casa (su MAC no empieza con <code>08-00-27</code>)</td><td>Mover OpenWrt a <code>192.168.56.x</code></td></tr>
-<tr><td>La VM no respondía al ping y la consola decía <i>Network unreachable</i></td><td>Faltó la máscara y quedó <code>192.168.56.2/32</code></td><td><code>uci set network.lan.netmask=255.255.255.0</code></td></tr>
-<tr><td>El adaptador Host-only cambió a <code>192.168.137.1</code></td><td>Estaba activo "Compartir conexión a Internet" de Windows</td><td>Desactivar el uso compartido y fijar <code>192.168.56.1</code></td></tr>
-<tr><td>El Adaptador 3 no unía al router por cable</td><td>Estaba puenteado sobre el Wi-Fi, no sobre el Ethernet</td><td>Elegir Realtek PCIe GbE</td></tr>
-<tr><td>OpenWrt: <i>Network unreachable</i> al hacer ping a internet</td><td>No existía la interfaz <code>wan</code> (<code>ifstatus wan</code>: not found)</td><td>Crear <code>wan</code> sobre <code>eth1</code> con DHCP</td></tr>
-<tr><td>El celular no recibía IP <code>192.168.56.x</code></td><td>El DHCP del router seguía activo, o el cable estaba en el puerto WAN</td><td>Apagar DHCP del router y usar un puerto LAN</td></tr></table>
+<tr><td><code>ssh root@192.168.1.1</code> daba <i>timed out</i></td><td>Esa IP era el router de casa</td><td>Mover OpenWrt a <code>192.168.56.x</code></td></tr>
+<tr><td>La VM no respondía al ping</td><td>Faltó la máscara y quedó <code>/32</code></td><td><code>uci set network.lan.netmask=255.255.255.0</code></td></tr>
+<tr><td>El adaptador Host-only cambió a <code>192.168.137.1</code></td><td>Estaba activo "Compartir conexión a Internet" de Windows</td><td>Desactivarlo y fijar <code>192.168.56.1</code></td></tr>
+<tr><td>El Adaptador 3 no unía al router por cable</td><td>Estaba puenteado sobre el Wi-Fi</td><td>Elegir el Ethernet Realtek</td></tr>
+<tr><td>OpenWrt: <i>Network unreachable</i> a internet</td><td>No existía la interfaz <code>wan</code></td><td>Crearla sobre <code>eth1</code> con DHCP</td></tr>
+<tr><td>El celular no recibía IP <code>192.168.56.x</code></td><td>DHCP del router activo o cable en puerto WAN</td><td>Apagar DHCP y usar un puerto LAN</td></tr>
+<tr><td>Laptop con IP buena pero sin internet</td><td>Regla de corte activa, falta de NAT o de forwarding</td><td>Revisar <code>uci show firewall</code></td></tr></table>
 <h2>02 · Dudas frecuentes</h2>
-<h3 style="font-weight:500;margin:18px 0 0">¿Por qué la laptop no se corta?</h3><p>Sale a internet por su propio Wi-Fi y no pasa por OpenWrt. Solo se corta lo que está conectado detrás del router virtual.</p>
-<h3 style="font-weight:500;margin:18px 0 0">¿Por qué la página sigue funcionando sin internet?</h3><p>Se sirve desde el propio router. La regla solo bloquea el tráfico lan → wan.</p>
-<h3 style="font-weight:500;margin:18px 0 0">¿Por qué un video o descarga sigue unos segundos?</h3><p>Las conexiones ya abiertas pueden seguir. Por eso se ejecuta <code>conntrack -F</code> al empezar el corte.</p>
-<h3 style="font-weight:500;margin:18px 0 0">¿Se puede evitar el bloqueo?</h3><p>La regla no depende de MAC ni de IP, así que cambiar la MAC no sirve. Sí se evita con otra salida a internet que no pase por el router, por ejemplo datos móviles.</p>
-<h3 style="font-weight:500;margin:18px 0 0">¿Qué tan seguro es el PIN?</h3><p>Se valida en el router, pero viaja en la URL sin cifrar. Sirve para una práctica en red local, no para producción.</p></section>
+<h3 class="q">¿Por qué la laptop principal no se corta?</h3><p>Sale a internet por su propio Wi-Fi y no pasa por OpenWrt. Solo se corta lo que está detrás del router virtual.</p>
+<h3 class="q">¿Por qué la página sigue funcionando sin internet?</h3><p>Se sirve desde el propio router. La regla solo bloquea el tráfico lan → wan.</p>
+<h3 class="q">¿Por qué un video sigue unos segundos?</h3><p>Las conexiones ya abiertas pueden seguir. Por eso se ejecuta <code>conntrack -F</code> al empezar.</p>
+<h3 class="q">¿Por qué el celular parece tener internet?</h3><p>Puede estar usando datos móviles. Para probar de verdad, apágalos.</p>
+<h3 class="q">¿Se puede evitar el bloqueo?</h3><p>La regla no depende de MAC ni de IP, así que cambiar la MAC no sirve. Sí se evita con otra salida a internet, por ejemplo datos móviles.</p>
+<h3 class="q">¿Qué tan seguro es el PIN?</h3><p>Se valida en el router, pero viaja sin cifrar. Sirve para una práctica en red local, no para producción.</p></section>
 
 <section class="view" id="cmd"><h1>Comandos <span>útiles</span></h1>
 <table><tr><th>Quiero…</th><th>Comando</th></tr>
@@ -172,7 +221,6 @@ uci set firewall.demo_corte.utc_time='0'</code></pre></div>
 <tr><td>Ver si la WAN está arriba</td><td><code>ifstatus wan</code></td></tr>
 <tr><td>Probar internet</td><td><code>ping -c 3 google.com</code></td></tr>
 <tr><td>Ver la hora del router</td><td><code>date</code></td></tr>
-<tr><td>Ver errores del script</td><td><code>cat /tmp/demo/job.log</code></td></tr>
 <tr><td>Borrar el corte a mano</td><td><code>uci delete firewall.demo_corte; uci commit firewall; /etc/init.d/firewall reload</code></td></tr>
 <tr><td>Ver si la web escucha</td><td><code>netstat -ln | grep 8080</code></td></tr></table>
 <h2>Regla de oro de uci</h2><p><code>set</code> → <code>commit</code> → reload. Sin los tres pasos no se guarda o no se aplica.</p></section>
@@ -190,7 +238,7 @@ const MSG={
 c:'El celular no está en la red: no hay IP ni nada. Revisa que esté conectado al Wi‑Fi del router y no a otro Wi‑Fi ni a datos móviles.',
 r:'No hay señal: el celular no ve la red. Revisa el botón o interruptor del Wi‑Fi del router.',
 p:'Router apagado: nada pasa. Revisa la luz de encendido y la fuente de poder.',
-d:'El router sigue repartiendo IPs. El celular recibe una IP de otro rango (por ejemplo 192.168.0.x) y nunca habla con OpenWrt: ni abre la web ni sale a internet. Comprueba con <code>cat /tmp/dhcp.leases</code> que el celular aparezca en OpenWrt.',
+d:'El router sigue repartiendo IPs. El celular recibe una IP de otro rango (por ejemplo 192.168.0.x) y nunca habla con OpenWrt. Comprueba con <code>cat /tmp/dhcp.leases</code> que el celular aparezca en OpenWrt.',
 k:'Cable desconectado: el celular se conecta al Wi‑Fi pero no recibe IP. Revisa la luz del puerto y que el Ethernet (Realtek) esté habilitado en Windows.',
 l:'Cable en el puerto WAN del router: el router hace NAT y OpenWrt no ve al celular. Cámbialo a un puerto LAN.',
 v:'VM apagada: nadie da DHCP ni internet. Enciéndela y prueba <code>ssh root@192.168.56.2</code>.',
