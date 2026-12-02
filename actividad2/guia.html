@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explicación OpenWrt</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap"><nav><a href="../index.html">← Inicio</a><a href="index.html">Práctica</a><a href="guia.html" class="on">Explicación</a><a href="admin.html">Administrador</a></nav><div class="subnav"><button class="tab on" data-v="ruta">Ruta de la red</button><button class="tab" data-v="flujo">Dentro de OpenWrt</button><button class="tab" data-v="formas">Formas de hacerlo</button><button class="tab" data-v="dudas">Dudas frecuentes</button><button class="tab" data-v="cmd">Comandos</button></div>
+<section class="view on" id="ruta"><h1>La ruta <span>de la red</span></h1>
+<p class="lead">Así viaja un dato desde el celular hasta internet. Apaga cualquier pieza con los interruptores y mira dónde se rompe y qué síntoma da.</p>
+<style>
+.net{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:14px 0}
+.nd{flex:1 1 92px;min-width:92px;border:1px solid var(--ln);border-radius:14px;padding:10px 8px;background:#0e0e0e;text-align:center;font-size:12px;transition:.3s}
+.nd b{display:block;font-weight:500;font-size:12.5px}.nd small{display:block;color:var(--mu);font-size:10.5px}
+.nd.ok{border-color:#254d31}.nd.bad{border-color:#a33;background:#1a0d0d;color:var(--bad)}.nd.dead{opacity:.35}
+.ln{align-self:center;width:22px;height:2px;background:#333;position:relative;flex:0 0 22px}
+.ln.on{background:repeating-linear-gradient(90deg,#6fdc8c 0 4px,transparent 4px 8px);animation:mv .6s linear infinite}
+.ln.cut{background:var(--bad)}.ln.cut:after{content:"✕";position:absolute;left:5px;top:-11px;color:var(--bad);font-size:12px}
+@keyframes mv{to{background-position:8px 0}}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:14px 0}
+.sw label{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:8px 12px;background:#0e0e0e;cursor:pointer;font-size:13px}
+.sw input{accent-color:#6fdc8c;width:16px;height:16px}.sw label.off{border-color:#5a2525;color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+</style>
+<div class="net" id="net"></div>
+<div class="chips" id="chips"></div>
+<div class="verdict" id="res"></div>
+<h2>Interruptores</h2>
+<div class="sw" id="sw"></div>
+<div class="row"><button class="b g" id="rst">Restablecer todo</button></div>
+<h2>Cómo leerlo</h2>
+<p>Cada caja es una pieza física o lógica. La línea verde en movimiento indica que el dato avanza. Cuando algo falla, esa pieza se pone en rojo y todo lo que está después se apaga. Hay dos resultados distintos, porque no es lo mismo llegar a OpenWrt que llegar a internet.</p>
+<div class="two"><div class="card"><h3>Celular → OpenWrt</h3><p>Abre la web de práctica (:8080). Solo depende de las piezas hasta la laptop con OpenWrt. Por eso la página sigue funcionando aunque no haya internet.</p></div><div class="card"><h3>Celular → Internet</h3><p>Necesita además la WAN de OpenWrt, el Wi‑Fi de la laptop y que el firewall no tenga una regla de corte.</p></div></div>
+<script>
+const NODES=[
+ {n:'Celular',s:'cliente',t:[['c','Celular conectado al Wi‑Fi del router']]},
+ {n:'Wi‑Fi del router',s:'señal',t:[['r','Wi‑Fi del router encendido']]},
+ {n:'Router',s:'modo AP',t:[['p','Router encendido'],['d','DHCP del router apagado']]},
+ {n:'Cable',s:'Ethernet',t:[['k','Cable conectado'],['l','Cable en puerto LAN (no WAN)']]},
+ {n:'Laptop',s:'VM OpenWrt',t:[['v','VM OpenWrt encendida'],['b','Cable unido a br-lan (adaptador puente)']]},
+ {n:'WAN OpenWrt',s:'eth1 · NAT',t:[['w','WAN de OpenWrt con IP y ruta']]},
+ {n:'Wi‑Fi laptop',s:'salida',t:[['f','Laptop con Wi‑Fi funcionando']]},
+ {n:'Internet',s:'salón',t:[['i','Internet del salón disponible']]}];
+const MSG={
+c:'El celular no está en la red: no hay IP ni nada. Revisa que esté conectado al Wi‑Fi del router y no a otro Wi‑Fi ni a datos móviles.',
+r:'No hay señal: el celular no ve la red. Revisa el botón o interruptor del Wi‑Fi del router.',
+p:'Router apagado: nada pasa. Revisa la luz de encendido y la fuente de poder.',
+d:'El router sigue repartiendo IPs. El celular recibe una IP de otro rango (por ejemplo 192.168.0.x) y nunca habla con OpenWrt: ni abre :8080 ni sale a internet. Comprueba con <code>cat /tmp/dhcp.leases</code> que el celular aparezca en OpenWrt.',
+k:'Cable desconectado: el celular se conecta al Wi‑Fi pero no recibe IP. Revisa la luz del puerto y que el Ethernet (Realtek) esté habilitado en Windows.',
+l:'Cable en el puerto WAN del router: el router hace NAT y OpenWrt no ve al celular. Cámbialo a un puerto LAN.',
+v:'VM apagada: nadie da DHCP ni internet. Enciéndela y prueba <code>ssh root@192.168.56.2</code>.',
+b:'La VM está encendida pero el cable no está unido a <code>br-lan</code>: el celular no recibe IP. Revisa el Adaptador 3 (puente sobre Realtek) y <code>uci add_list network.@device[0].ports=eth2</code>.',
+w:'OpenWrt no tiene salida. El celular recibe IP y abre :8080, pero no hay internet. En OpenWrt, <code>ip route</code> no muestra "default" y <code>ping 8.8.8.8</code> da <i>Network unreachable</i>. Revisa la interfaz <code>wan</code> y el Adaptador 2 en NAT.',
+f:'La laptop perdió su Wi‑Fi: OpenWrt tiene IP en la WAN pero no sale. Reconecta el Wi‑Fi de la laptop.',
+i:'La cadena está bien, pero el salón no da internet (o pide iniciar sesión en un portal). Prueba abrir una página en la laptop.'};
+const S={c:1,r:1,p:1,d:1,k:1,l:1,v:1,b:1,w:1,f:1,i:1,x:0};
+const LAB={x:'Regla de corte activa (firewall)'};
+function ev(){let fail=-1,fk=null;
+ outer:for(let i=0;i<NODES.length;i++)for(const t of NODES[i].t)if(!S[t[0]]){fail=i;fk=t[0];break outer}
+ return {fail,fk,ow:fail===-1||fail>4,net:fail===-1&&!S.x}}
+function draw(){const e=ev(),net=document.getElementById('net');let h='';
+ NODES.forEach((n,i)=>{const cls=e.fail===-1||i<e.fail?'ok':(i===e.fail?'bad':'dead');
+  h+='<div class="nd '+cls+'"><b>'+n.n+'</b><small>'+n.s+'</small></div>';
+  if(i<NODES.length-1){let l='';
+   const pre=(e.fail===-1||e.fail>4);
+   if(S.x&&i===4&&pre)l='cut';
+   else if(S.x&&i>4&&e.fail===-1)l='';
+   else if(e.fail===-1||i+1<e.fail)l='on';
+   h+='<div class="ln '+l+'"></div>'}});
+ net.innerHTML=h;
+ const chip=(t,ok)=>'<span class="pill '+(ok?'ok':'bad')+'">'+t+': '+(ok?'sí':'no')+'</span>';
+ document.getElementById('chips').innerHTML=chip('Celular → OpenWrt (:8080)',e.ow)+chip('Celular → Internet',e.net);
+ let m;
+ if(e.fail>=0)m='<b>Se rompe en: '+NODES[e.fail].n+'.</b> '+MSG[e.fk];
+ else if(S.x)m='<b>Llega hasta OpenWrt, pero no a internet.</b> La regla de corte rechaza el tráfico lan → wan. El celular ve el dinosaurio, y la web :8080 sigue abriendo porque vive dentro del router.';
+ else m='<b>Todo funciona.</b> El celular recibe IP de OpenWrt, sale por su WAN y llega a internet.';
+ const r=document.getElementById('res');r.innerHTML=m;r.className='verdict'+(e.net?'':' bad')}
+function sw(){const box=document.getElementById('sw');let h='';
+ NODES.forEach(n=>n.t.forEach(t=>h+='<label class="'+(S[t[0]]?'':'off')+'"><input type="checkbox" data-k="'+t[0]+'" '+(S[t[0]]?'checked':'')+'>'+t[1]+'</label>'));
+ h+='<label class="'+(S.x?'off':'')+'"><input type="checkbox" data-k="x" '+(S.x?'checked':'')+'>'+LAB.x+'</label>';
+ box.innerHTML=h;box.querySelectorAll('input').forEach(i=>i.onchange=()=>{S[i.dataset.k]=i.checked?1:0;sw();draw()})}
+document.getElementById('rst').onclick=()=>{for(const k in S)S[k]=k==='x'?0:1;sw();draw()};
+sw();draw();
+</script></section>
+
+<section class="view" id="flujo"><h1>Dentro <span>de OpenWrt</span></h1>
+<p class="lead">Qué hace el software cuando pulsas "Programar" en el panel.</p>
+<div class="flow"><div>admin.html<small>tu navegador</small></div><i>→</i><div>api.sh<small>CGI en uhttpd :8080</small></div><i>→</i><div>job.sh<small>segundo plano</small></div><i>→</i><div>uci<small>/etc/config/firewall</small></div><i>→</i><div>fw4 / nftables<small>reglas del kernel</small></div></div>
+<h2>Paso a paso</h2>
+<div class="steps">
+<div class="step"><b>1 · TU NAVEGADOR</b>Convierte "30 segundos" o "2 minutos" a segundos y envía una petición a <code>cgi-bin/api.sh</code> con el PIN, el tiempo, la duración, el método y la acción.</div>
+<div class="step"><b>2 · EL ROUTER VALIDA</b><code>api.sh</code> compara el PIN con <code>/etc/demo-pin</code>. La comprobación vive en el router, no en la página.</div>
+<div class="step"><b>3 · SE GENERA UN SCRIPT</b>Escribe <code>/tmp/demo/job.sh</code> con tus números y lo lanza en segundo plano. Lo que ves en "Comandos que se ejecutarán" es ese archivo.</div>
+<div class="step"><b>4 · UCI ESCRIBE</b><code>uci set</code>, <code>uci commit</code> y <code>firewall reload</code> traducen la regla a nftables.</div>
+<div class="step"><b>5 · EL KERNEL DECIDE</b>Cada paquete que sale de la red local hacia internet pasa por <code>forward_lan</code>. Si coincide con la regla, se rechaza o se descarta.</div>
+<div class="step"><b>6 · LA PÁGINA SE ENTERA</b>Cada segundo pregunta <code>status</code> a <code>api.sh</code>, y cada 2 segundos intenta pedir una URL de internet. Si falla, aparece el dinosaurio.</div>
+<div class="step"><b>7 · SE LIMPIA SOLO</b>Al acabar el tiempo borra la regla, recarga el firewall y elimina sus archivos de estado.</div></div>
+<div class="verdict">La práctica sigue cargando durante el corte porque la regla solo afecta al tráfico <b>hacia internet</b> (lan → wan). La web vive dentro del router.</div></section>
+
+<section class="view" id="formas"><h1>Formas <span>de hacerlo</span></h1>
+<p class="lead">Hay varias maneras de decir "corta a esta hora". En el panel puedes cambiar entre las dos primeras y comparar.</p>
+<h2>01 · Método A: sleep + regla en el momento</h2>
+<div class="code"><button class="cp">copiar</button><pre><code>sleep 30
+uci set firewall.demo_corte=rule
+...
+uci commit firewall
+/etc/init.d/firewall reload
+sleep 120
+uci delete firewall.demo_corte
+...</code></pre></div>
+<p>El script espera con <code>sleep</code> y crea la regla justo cuando toca. Antes y después no existe ninguna regla. Ventajas: precisión de segundos y puede cruzar la medianoche. Límite: si el router se reinicia durante la espera, el temporizador se pierde.</p>
+<h2>02 · Método B: start_time y stop_time</h2>
+<div class="code"><button class="cp">copiar</button><pre><code>uci set firewall.demo_corte.start_time='22:00:00'
+uci set firewall.demo_corte.stop_time='22:02:00'
+uci set firewall.demo_corte.utc_time='0'</code></pre></div>
+<p>La regla se crea de inmediato, pero el propio firewall solo la aplica dentro de esa ventana horaria. Es la forma "nativa" de OpenWrt y la que usarías para un horario de verdad. En la demo el script igualmente la borra al final. Nota: la documentación de OpenWrt muestra rangos que cruzan la medianoche (por ejemplo 21:00 a 09:00), pero esta demo lo limita por prudencia.</p>
+<h2>03 · Más opciones</h2>
+<table><tr><th>Forma</th><th>Cómo</th><th>Para qué</th></tr>
+<tr><td>Días de la semana</td><td><code>weekdays='Mon Tue Wed Thu Fri'</code> junto a start/stop</td><td>Horario semanal permanente</td></tr>
+<tr><td>Fechas</td><td><code>start_date</code> y <code>stop_date</code></td><td>Cortes en un periodo concreto</td></tr>
+<tr><td>Cron</td><td><code>crontab -e</code> con un script que crea o borra la regla</td><td>Tareas repetidas, con precisión de minuto</td></tr>
+<tr><td>Por dispositivo</td><td><code>src_mac</code> o <code>src_ip</code> en la regla</td><td>Control parental por aparato</td></tr>
+<tr><td>Apagar el Wi-Fi</td><td><code>wifi down</code> / <code>wifi up</code></td><td>Corte total en un router físico con radio</td></tr>
+<tr><td>Por cuenta (demo anterior)</td><td>Un archivo por usuario que la web consulta</td><td>Solo pantalla de bloqueo, no corta la red</td></tr></table>
+<h2>04 · Acción: REJECT o DROP</h2>
+<div class="two"><div class="card"><h3>REJECT</h3><p>El router contesta "rechazado" al instante. El navegador falla rápido.</p></div><div class="card"><h3>DROP</h3><p>El router descarta en silencio. El navegador espera hasta agotar el tiempo, y parece que "se cuelga".</p></div></div></section>
+
+<section class="view" id="dudas"><h1>Dudas <span>frecuentes</span></h1>
+<h2>¿Por qué mi laptop no se corta?</h2><p>Porque sale a internet por su propio Wi-Fi y no pasa por OpenWrt. Solo se corta lo que está conectado detrás del router virtual.</p>
+<h2>¿Por qué la página sigue funcionando sin internet?</h2><p>Porque se sirve desde el propio router. La regla solo bloquea el tráfico lan → wan.</p>
+<h2>¿Por qué un video o descarga sigue unos segundos?</h2><p>Las conexiones ya abiertas pueden seguir. Por eso el script ejecuta <code>conntrack -F</code> y <code>setup.sh</code> pone <code>nf_conntrack_tcp_loose=0</code>. Si sigue pasando, comprueba que <code>conntrack</code> esté instalado.</p>
+<h2>¿La hora del corte sale desfasada?</h2><p>El firewall usa UTC salvo que pongas <code>utc_time='0'</code>, y el router necesita su zona horaria (<code>setup.sh</code> pone MST). Si la VM tiene la hora mal, revisa <code>date</code>.</p>
+<h2>¿Por qué el mini navegador sale en blanco?</h2><p>Muchos sitios envían cabeceras (<code>X-Frame-Options</code> o <code>frame-ancestors</code>) que prohíben mostrarse dentro de otra página. Es decisión del sitio. Usa la página local de prueba o abre el sitio en pestaña nueva.</p>
+<h2>¿Se puede evitar el bloqueo?</h2><p>Esta regla no depende de MAC ni de IP, así que cambiar la MAC no sirve. Sí se evita con otra salida a internet que no pase por el router, por ejemplo datos móviles.</p>
+<h2>¿Qué tan seguro es el PIN?</h2><p>Se valida en el router, pero viaja en la URL sin cifrar. Es suficiente para una práctica en red local, no para producción.</p></section>
+
+<section class="view" id="cmd"><h1>Comandos <span>útiles</span></h1>
+<table><tr><th>Quiero…</th><th>Comando</th></tr>
+<tr><td>Ver la regla de corte</td><td><code>uci show firewall | grep demo_corte</code></td></tr>
+<tr><td>Ver la regla en el kernel</td><td><code>nft list chain inet fw4 forward_lan</code></td></tr>
+<tr><td>Ver el script que corre</td><td><code>cat /tmp/demo/job.sh</code></td></tr>
+<tr><td>Ver errores del script</td><td><code>cat /tmp/demo/job.log</code></td></tr>
+<tr><td>Ver clientes y MAC</td><td><code>cat /tmp/dhcp.leases</code></td></tr>
+<tr><td>Ver rutas</td><td><code>ip route</code></td></tr>
+<tr><td>Borrar el corte a mano</td><td><code>uci delete firewall.demo_corte; uci commit firewall; /etc/init.d/firewall reload</code></td></tr>
+<tr><td>Cambiar el PIN</td><td><code>echo NuevoPin &gt; /etc/demo-pin</code></td></tr>
+<tr><td>Apagar / encender la web</td><td><code>/root/web_off.sh</code> · <code>/root/web_on.sh</code></td></tr>
+<tr><td>Ver si la web escucha</td><td><code>netstat -ln | grep 8080</code></td></tr></table>
+<h2>Regla de oro de uci</h2><p><code>set</code> → <code>commit</code> → reload. Sin los tres pasos no se guarda o no se aplica.</p></section>
+<script>document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===b.dataset.v));scrollTo(0,0)});document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const t=b.nextElementSibling.innerText;const done=()=>{b.textContent='copiado';setTimeout(()=>b.textContent='copiar',1200)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}});</script></div></body></html>

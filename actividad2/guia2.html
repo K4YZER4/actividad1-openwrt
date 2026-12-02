@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explicación OpenWrt</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap"><nav><a href="../index.html">← Inicio</a><a href="index.html">Práctica</a><a href="guia.html" class=on>Explicación</a><a href="admin.html">Administrador</a></nav>
+<div class="subnav"><button class="tab on" data-v="flujo">Flujo de datos</button><button class="tab" data-v="formas">Formas de hacerlo</button><button class="tab" data-v="dudas">Dudas frecuentes</button><button class="tab" data-v="cmd">Comandos</button></div>
+
+<section class="view on" id="flujo"><h1>El flujo <span>de datos</span></h1>
+<p class="lead">Qué viaja, por dónde y quién decide, desde que pulsas "Programar" hasta que el internet se corta y vuelve.</p>
+<h2>01 · El recorrido completo</h2>
+<div class="flow"><div>admin.html<small>tu navegador</small></div><i>→</i><div>api.sh<small>CGI en uhttpd :8080</small></div><i>→</i><div>job.sh<small>proceso en segundo plano</small></div><i>→</i><div>uci<small>archivo /etc/config/firewall</small></div><i>→</i><div>fw4 / nftables<small>reglas del kernel</small></div><i>→</i><div>paquetes<small>pasan o se rechazan</small></div></div>
+<h2>02 · Paso a paso</h2>
+<div class="steps">
+<div class="step"><b>1 · TU NAVEGADOR</b>Conviertes "30 segundos" o "2 minutos" a segundos y envías una petición HTTP a <code>cgi-bin/api.sh</code> con el PIN, el tiempo, la duración, el método y la acción.</div>
+<div class="step"><b>2 · EL ROUTER VALIDA</b><code>api.sh</code> compara el PIN con <code>/etc/demo-pin</code>. Esta comprobación vive en el router, no en la página, y por eso sí es seguridad real (el botón "Admin: ON" de la demo vieja no lo era).</div>
+<div class="step"><b>3 · SE GENERA UN SCRIPT</b>Con tus números escribe <code>/tmp/demo/job.sh</code> y lo lanza en segundo plano. Lo que ves en "Comandos que se ejecutarán" es ese mismo archivo.</div>
+<div class="step"><b>4 · UCI ESCRIBE LA CONFIGURACIÓN</b><code>uci set</code> deja la regla en memoria, <code>uci commit</code> la guarda en <code>/etc/config/firewall</code> y <code>firewall reload</code> la traduce a nftables.</div>
+<div class="step"><b>5 · EL KERNEL DECIDE</b>Cada paquete que sale de la red local hacia internet pasa por la cadena <code>forward_lan</code>. Si coincide con la regla, se rechaza o se descarta.</div>
+<div class="step"><b>6 · LA PÁGINA SE ENTERA</b>Cada segundo pregunta <code>status</code> a <code>api.sh</code>, y cada 2 segundos intenta pedir una URL de internet. Si el router dice "cortando" o la URL falla, aparece el dinosaurio.</div>
+<div class="step"><b>7 · SE LIMPIA SOLO</b>Al acabar el tiempo el script borra la regla, recarga el firewall y elimina sus archivos de estado. No se acumulan reglas.</div></div>
+<h2>03 · Qué archivos hay en el router</h2>
+<div class="cards">
+<div class="card"><h3>/tmp/demo/job.sh</h3><p>El script que se está ejecutando, con tus valores.</p></div>
+<div class="card"><h3>/tmp/demo/job</h3><p>Dos números: cuándo empieza y cuándo acaba el corte (segundos desde 1970).</p></div>
+<div class="card"><h3>/etc/config/firewall</h3><p>Donde vive la regla <code>demo_corte</code> mientras dura el corte.</p></div>
+<div class="card"><h3>/etc/demo-pin</h3><p>El PIN del administrador.</p></div></div>
+<div class="verdict">La página de práctica sigue cargando durante el corte porque la regla solo afecta al tráfico <b>hacia internet</b> (lan → wan). La propia web vive dentro del router y no atraviesa esa regla.</div></section>
+
+<section class="view" id="formas"><h1>Formas <span>de hacerlo</span></h1>
+<p class="lead">Hay varias maneras de decir "corta a esta hora". En el panel puedes cambiar entre las dos primeras y comparar.</p>
+<h2>01 · Método A: sleep + regla en el momento</h2>
+<div class="code"><button class="cp">copiar</button><pre><code>sleep 30
+uci set firewall.demo_corte=rule
+...
+uci commit firewall
+/etc/init.d/firewall reload
+sleep 120
+uci delete firewall.demo_corte
+...</code></pre></div>
+<p>El script espera con <code>sleep</code> y crea la regla justo cuando toca. Antes y después no existe ninguna regla. Ventajas: precisión de segundos y puede cruzar la medianoche. Límite: si el router se reinicia durante la espera, el temporizador se pierde.</p>
+<h2>02 · Método B: start_time y stop_time</h2>
+<div class="code"><button class="cp">copiar</button><pre><code>uci set firewall.demo_corte.start_time='22:00:00'
+uci set firewall.demo_corte.stop_time='22:02:00'
+uci set firewall.demo_corte.utc_time='0'</code></pre></div>
+<p>La regla se crea de inmediato, pero el propio firewall solo la aplica dentro de esa ventana horaria. Es la forma "nativa" de OpenWrt y la que usarías para un horario de verdad. En la demo el script igualmente la borra al final. Nota: la documentación de OpenWrt muestra rangos que cruzan la medianoche (por ejemplo 21:00 a 09:00), pero esta demo lo limita por prudencia.</p>
+<h2>03 · Más opciones</h2>
+<table><tr><th>Forma</th><th>Cómo</th><th>Para qué</th></tr>
+<tr><td>Días de la semana</td><td><code>weekdays='Mon Tue Wed Thu Fri'</code> junto a start/stop</td><td>Horario semanal permanente</td></tr>
+<tr><td>Fechas</td><td><code>start_date</code> y <code>stop_date</code></td><td>Cortes en un periodo concreto</td></tr>
+<tr><td>Cron</td><td><code>crontab -e</code> con un script que crea o borra la regla</td><td>Tareas repetidas, con precisión de minuto</td></tr>
+<tr><td>Por dispositivo</td><td><code>src_mac</code> o <code>src_ip</code> en la regla</td><td>Control parental por aparato</td></tr>
+<tr><td>Apagar el Wi-Fi</td><td><code>wifi down</code> / <code>wifi up</code></td><td>Corte total en un router físico con radio</td></tr>
+<tr><td>Por cuenta (demo anterior)</td><td>Un archivo por usuario que la web consulta</td><td>Solo pantalla de bloqueo, no corta la red</td></tr></table>
+<h2>04 · Acción: REJECT o DROP</h2>
+<div class="two"><div class="card"><h3>REJECT</h3><p>El router contesta "rechazado" al instante. El navegador falla rápido.</p></div><div class="card"><h3>DROP</h3><p>El router descarta en silencio. El navegador espera hasta agotar el tiempo, y parece que "se cuelga".</p></div></div></section>
+
+<section class="view" id="dudas"><h1>Dudas <span>frecuentes</span></h1>
+<h2>¿Por qué mi laptop no se corta?</h2><p>Porque sale a internet por su propio Wi-Fi y no pasa por OpenWrt. Solo se corta lo que está conectado detrás del router virtual.</p>
+<h2>¿Por qué la página sigue funcionando sin internet?</h2><p>Porque se sirve desde el propio router. La regla solo bloquea el tráfico lan → wan.</p>
+<h2>¿Por qué un video o descarga sigue unos segundos?</h2><p>Las conexiones ya abiertas pueden seguir. Por eso el script ejecuta <code>conntrack -F</code> y <code>setup.sh</code> pone <code>nf_conntrack_tcp_loose=0</code>. Si sigue pasando, comprueba que <code>conntrack</code> esté instalado.</p>
+<h2>¿La hora del corte sale desfasada?</h2><p>El firewall usa UTC salvo que pongas <code>utc_time='0'</code>, y el router necesita su zona horaria (<code>setup.sh</code> pone MST). Si la VM tiene la hora mal, revisa <code>date</code>.</p>
+<h2>¿Por qué el mini navegador sale en blanco?</h2><p>Muchos sitios envían cabeceras (<code>X-Frame-Options</code> o <code>frame-ancestors</code>) que prohíben mostrarse dentro de otra página. Es decisión del sitio. Usa la página local de prueba o abre el sitio en pestaña nueva.</p>
+<h2>¿Se puede evitar el bloqueo?</h2><p>Esta regla no depende de MAC ni de IP, así que cambiar la MAC no sirve. Sí se evita con otra salida a internet que no pase por el router, por ejemplo datos móviles.</p>
+<h2>¿Qué tan seguro es el PIN?</h2><p>Se valida en el router, pero viaja en la URL sin cifrar. Es suficiente para una práctica en red local, no para producción.</p></section>
+
+<section class="view" id="cmd"><h1>Comandos <span>útiles</span></h1>
+<table><tr><th>Quiero…</th><th>Comando</th></tr>
+<tr><td>Ver la regla de corte</td><td><code>uci show firewall | grep demo_corte</code></td></tr>
+<tr><td>Ver la regla en el kernel</td><td><code>nft list chain inet fw4 forward_lan</code></td></tr>
+<tr><td>Ver el script que corre</td><td><code>cat /tmp/demo/job.sh</code></td></tr>
+<tr><td>Ver errores del script</td><td><code>cat /tmp/demo/job.log</code></td></tr>
+<tr><td>Ver clientes y MAC</td><td><code>cat /tmp/dhcp.leases</code></td></tr>
+<tr><td>Borrar el corte a mano</td><td><code>uci delete firewall.demo_corte; uci commit firewall; /etc/init.d/firewall reload</code></td></tr>
+<tr><td>Cambiar el PIN</td><td><code>echo NuevoPin &gt; /etc/demo-pin</code></td></tr>
+<tr><td>Apagar / encender la web</td><td><code>/root/web_off.sh</code> · <code>/root/web_on.sh</code></td></tr>
+<tr><td>Ver si la web escucha</td><td><code>netstat -ln | grep 8080</code></td></tr></table>
+<h2>Regla de oro de uci</h2><p><code>set</code> → <code>commit</code> → reload. Sin los tres pasos no se guarda o no se aplica.</p></section>
+<script>document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===b.dataset.v));scrollTo(0,0)});document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const t=b.nextElementSibling.innerText;const done=()=>{b.textContent='copiado';setTimeout(()=>b.textContent='copiar',1200)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done);else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()}});</script></div></body></html>

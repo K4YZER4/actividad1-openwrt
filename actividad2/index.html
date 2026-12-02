@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Práctica OpenWrt</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap"><nav><a href="../index.html">← Inicio</a><a href="index.html" class=on>Práctica</a><a href="guia.html">Explicación</a><a href="admin.html">Administrador</a></nav>
+<h1>Práctica <span>en vivo</span></h1>
+<p class="lead">Navega con normalidad. Cuando el administrador programe un corte, el internet se bloquea y aparece el dinosaurio hasta que vuelva.</p>
+<div class="cards">
+<div class="card"><h3>Hora</h3><div class="big" id="hora">--:--:--</div></div>
+<div class="card"><h3>Estado</h3><div id="est"><span class="pill">consultando…</span></div><div class="big" id="cuenta"></div></div>
+</div>
+<h2>Mini navegador</h2>
+<div class="row"><input id="u" style="flex:1;min-width:200px" placeholder="Escribe una dirección o algo para buscar"><button class="b" id="go">Ir</button><button class="b g" id="nt">Abrir en pestaña nueva</button></div>
+<div class="row"><button class="b g q" data-u="prueba.html">Página local</button><button class="b g q" data-u="https://es.wikipedia.org">Wikipedia</button></div>
+<div style="position:relative;border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:#0d0d0d;height:420px">
+<iframe id="fr" src="prueba.html" style="width:100%;height:100%;border:0;background:#fff" referrerpolicy="no-referrer"></iframe>
+<div id="off" style="display:none;position:absolute;inset:0;background:#070707;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+<div style="color:var(--bad);letter-spacing:.14em;font-size:12px">SIN INTERNET</div>
+<canvas id="dino" width="600" height="160" style="max-width:96%;border:1px solid var(--ln);border-radius:12px;touch-action:manipulation"></canvas>
+<div style="color:var(--mu);font-size:12px">Espacio, flecha arriba o toca para saltar</div></div></div>
+<p style="font-size:12.5px;color:var(--mu)">Muchos sitios (Google, YouTube, bancos, a veces Wikipedia) prohíben mostrarse dentro de otra página y salen en blanco: es una restricción del sitio, no un fallo. Usa "Abrir en pestaña nueva" o la página local.</p>
+<script src="api.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let st={estado:'libre',now:0,fin:0,inicio:0,hora:''},off=0,online=true;
+const pad=n=>String(n).padStart(2,'0');
+function nav(v){v=v.trim();if(!v)return;let u=/^(https?:\/\/|prueba\.html)/i.test(v)?v:(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(v)?'https://'+v:'https://es.wikipedia.org/w/index.php?search='+encodeURIComponent(v));$('#u').value=u;return u}
+$('#go').onclick=()=>{const u=nav($('#u').value);if(u)$('#fr').src=u};
+$('#u').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#nt').onclick=()=>{const u=nav($('#u').value);if(u)window.open(u,'_blank','noopener')};
+document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{$('#u').value=b.dataset.u;$('#fr').src=b.dataset.u});
+async function poll(){try{st=await API.status();off=st.now-Math.floor(Date.now()/1000)}catch(e){}}
+async function probe(){if(API.mode!=='real'){online=true;return}const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);try{await fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store',signal:c.signal});online=true}catch(e){online=false}clearTimeout(t)}
+function fmt(s){s=Math.max(0,s);return s>=3600?Math.floor(s/3600)+'h '+pad(Math.floor(s%3600/60))+'m '+pad(s%60)+'s':s>=60?Math.floor(s/60)+'m '+pad(s%60)+'s':s+'s'}
+const off_=$('#off');
+function render(){const n=Math.floor(Date.now()/1000)+off;
+ if(st.hora){const b=st.hora.split(':'),t=((+b[0]*3600+ +b[1]*60+ +b[2])+(n-st.now))%86400;$('#hora').textContent=pad(Math.floor(t/3600))+':'+pad(Math.floor(t%3600/60))+':'+pad(t%60)}
+ let e='<span class="pill ok">con internet</span>',c='';
+ if(st.estado==='esperando'){e='<span class="pill wait">corte programado</span>';c='en '+fmt(st.inicio-n)}
+ if(st.estado==='cortando'){e='<span class="pill bad">internet cortado</span>';c='vuelve en '+fmt(st.fin-n)}
+ else if(!online){e='<span class="pill bad">sin internet</span>'}
+ $('#est').innerHTML=e;$('#cuenta').textContent=c;
+ const show=st.estado==='cortando'||!online;
+ if(show!==(off_.style.display==='flex')){off_.style.display=show?'flex':'none';show?dinoStart():dinoStop()}}
+setInterval(poll,1000);setInterval(probe,2000);setInterval(render,250);poll();probe();
+const cv=$('#dino'),x=cv.getContext('2d'),W=cv.width,H=cv.height,gy=H-26;let py=0,vy=0,ob=[],sc=0,fr=0,dead=false,lp=null;
+function rs(){py=0;vy=0;ob=[];sc=0;fr=0;dead=false}
+function jump(){if(dead){rs();return}if(py===0)vy=11}
+function step(){x.clearRect(0,0,W,H);x.fillStyle='#f2f2f2';x.strokeStyle='#333';x.beginPath();x.moveTo(0,gy+1);x.lineTo(W,gy+1);x.stroke();
+ if(!dead){fr++;vy-=0.7;py=Math.max(0,py+vy);if(py===0)vy=0;
+  if(fr%Math.max(42,95-Math.floor(sc/50))===0)ob.push({x:W,w:10+(Math.random()*14|0),h:18+(Math.random()*20|0)});
+  const sp=5+sc/350;ob.forEach(o=>o.x-=sp);ob=ob.filter(o=>o.x>-40);sc++;
+  for(const o of ob)if(o.x<46&&o.x+o.w>20&&py<o.h-4)dead=true}
+ x.fillRect(20,gy-24-py,24,24);x.fillRect(34,gy-34-py,16,13);x.fillStyle='#000';x.fillRect(44,gy-31-py,3,3);x.fillStyle='#f2f2f2';
+ ob.forEach(o=>x.fillRect(o.x,gy-o.h,o.w,o.h));
+ x.font='13px monospace';x.fillText(String(Math.floor(sc/5)).padStart(5,'0'),W-70,20);
+ if(dead)x.fillText('Perdiste: toca o pulsa espacio',W/2-110,H/2)}
+function dinoStart(){rs();if(!lp)lp=setInterval(step,20)}
+function dinoStop(){clearInterval(lp);lp=null}
+document.addEventListener('keydown',e=>{if(lp&&(e.code==='Space'||e.code==='ArrowUp')){e.preventDefault();jump()}});
+cv.addEventListener('pointerdown',jump);
+</script></div></body></html>

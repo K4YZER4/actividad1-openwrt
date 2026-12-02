@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrador OpenWrt</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap"><nav><a href="../index.html">← Inicio</a><a href="index.html">Práctica</a><a href="guia.html">Explicación</a><a href="admin.html" class=on>Administrador</a></nav>
+<h1>Panel de <span>administrador</span></h1>
+<p class="lead">Programa un corte de internet. La regla se crea en el momento exacto y se borra al terminar. Cambia el método para ver distintas formas de hacerlo.</p>
+<div class="row"><label>PIN</label><input id="pin" type="password" placeholder="PIN" style="width:160px"></div>
+<div class="row"><label>Apagar en</label><input id="in" type="number" min="0" value="10" style="width:110px"><select id="inu"><option value="1">segundos</option><option value="60">minutos</option><option value="3600">horas</option></select></div>
+<div class="row"><label>Duración del corte</label><input id="dur" type="number" min="1" value="1" style="width:110px"><select id="duru"><option value="1">segundos</option><option value="60" selected>minutos</option><option value="3600">horas</option></select></div>
+<div class="row"><label>Método</label><select id="m"><option value="sleep">A · sleep + regla en el momento</option><option value="time">B · regla con start_time / stop_time</option></select></div>
+<div class="row"><label>Acción</label><select id="t"><option value="REJECT">REJECT (rechaza avisando)</option><option value="DROP">DROP (descarta en silencio)</option></select></div>
+<p id="mdesc" style="font-size:12.5px;color:var(--mu)"></p>
+<div class="row"><button class="b" id="plan">Programar corte</button><button class="b g" id="now">Cortar ahora</button><button class="b g" id="cancel">Cancelar / limpiar</button></div>
+<h2>Estado</h2>
+<div class="row"><div id="est"><span class="pill">consultando…</span></div><span id="cuenta" style="color:var(--mu)"></span><span id="hora" style="color:var(--mu)"></span></div>
+<h2>Comandos que se ejecutarán</h2>
+<div class="code"><button class="cp" id="cpy">copiar</button><pre class="box" id="cmds">…</pre></div>
+<h2>Reglas en el firewall ahora mismo</h2>
+<pre class="box" id="reglas">…</pre>
+<h2>Respuesta</h2>
+<pre class="box" id="log">(sin acciones todavía)</pre>
+<script src="api.js"></script>
+<script>
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const secs=(i,u)=>Math.max(0,Math.floor(+$(i).value||0))*(+$(u).value);
+const D={sleep:'Método A: el router espera con sleep y crea la regla justo cuando empieza el corte. Mientras espera no existe ninguna regla. Precisión de segundos y puede cruzar la medianoche.',time:'Método B: la regla se crea ya, con start_time y stop_time. El propio firewall decide cuándo aplica y el script solo la borra al final. Se ve la regla "dormida" antes del corte. En esta demo el rango no puede cruzar la medianoche.'};
+let off=0,st={};
+async function prev(){$('#mdesc').textContent=D[$('#m').value];$('#cmds').textContent=await API.preview(secs('#in','#inu'),secs('#dur','#duru'),$('#m').value,$('#t').value)}
+let tm;['#in','#inu','#dur','#duru','#m','#t'].forEach(s=>$(s).addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(prev,200)}));
+$('#cpy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#cmds').textContent);$('#cpy').textContent='copiado';setTimeout(()=>$('#cpy').textContent='copiar',1200)};
+async function act(k,i,d){const r=k==='plan'?await API.plan($('#pin').value,i,d,$('#m').value,$('#t').value):await API.cancel($('#pin').value);$('#log').textContent=new Date().toLocaleTimeString()+'  '+JSON.stringify(r);poll()}
+$('#plan').onclick=()=>act('plan',secs('#in','#inu'),secs('#dur','#duru'));
+$('#now').onclick=()=>act('plan',0,secs('#dur','#duru'));
+$('#cancel').onclick=()=>act('cancel');
+const fmt=s=>{s=Math.max(0,s);return s>=60?Math.floor(s/60)+'m '+pad(s%60)+'s':s+'s'};
+async function poll(){try{st=await API.status();off=st.now-Math.floor(Date.now()/1000);$('#hora').textContent='hora '+st.hora;$('#reglas').textContent=await API.reglas()}catch(e){}}
+function render(){const n=Math.floor(Date.now()/1000)+off;let e='<span class="pill ok">libre</span>',c='';
+ if(st.estado==='esperando'){e='<span class="pill wait">esperando</span>';c='corta en '+fmt(st.inicio-n)}
+ if(st.estado==='cortando'){e='<span class="pill bad">cortando</span>';c='termina en '+fmt(st.fin-n)}
+ $('#est').innerHTML=e;$('#cuenta').textContent=c}
+setInterval(poll,1000);setInterval(render,250);poll();prev();
+</script></div></body></html>
